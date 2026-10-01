@@ -6,6 +6,14 @@ process.on('unhandledRejection', err => {
   console.error('UNHANDLED REJECTION:', err);
 });
 
+const startup = {
+  enabled: (process.env.PORT != 8080)
+};
+
+if (!startup.enabled) {
+  throw new Error('Startup initialization failed');
+}
+
 console.log("SERVER FILE LOADED");
 require("dotenv").config();
 
