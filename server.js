@@ -92,6 +92,15 @@ app.use(require("./routes/eventRoutes"));
 app.use(eLibraryRoutes);
 app.use(authRoutes);
 
+
+// const startup = {
+//   enabled: (process.env.PORT != 8080)
+// };
+
+// if (!startup.enabled) {
+//   throw new Error('Startup initialization failed');
+// }
+
 // ── Start server ──────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, '0.0.0.0', () => {
