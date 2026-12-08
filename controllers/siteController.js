@@ -8,7 +8,7 @@ const siteService = require("../services/siteService");
 async function getHome(req, res, next) {
   try {
     const data = await siteService.getHomePageData(req.tenantId);
-    res.render("index", data);
+    res.render("index", { ...data, newsletterStatus: req.query.newsletter || null });
   } catch (err) {
     next(err);
   }

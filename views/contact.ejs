@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link rel="stylesheet" href="/css/contact.css">
+  <link rel="stylesheet" href="/css/responsive-overrides.css" />
 </head>
 <body>
 
@@ -24,15 +25,32 @@
       📞 +44-7770-264-192 | ✉ info@sustainablebusinessunion.com
     </p>
 
+    <% const formMessages = {
+      success: "Your enquiry has been submitted successfully.",
+      missing: "Please complete all required fields.",
+      "invalid-url": "Please enter valid website and LinkedIn URLs.",
+      "email-required": "Enter an email address when email is your preferred contact method.",
+      "invalid-email": "Please enter a valid email address.",
+      invalid: "Please check your selected options and try again.",
+      consent: "Please provide consent before submitting the form."
+    }; %>
+    <% if (status && formMessages[status]) { %>
+      <p class="form-feedback <%= status === 'success' ? 'is-success' : 'is-error' %>" role="status"><%= formMessages[status] %></p>
+    <% } %>
+
     <form class="contact-form" method="POST" action="/submitForm">
+      <div class="form-honeypot" aria-hidden="true">
+        <label for="websiteConfirm">Leave this field empty</label>
+        <input id="websiteConfirm" type="text" name="websiteConfirm" tabindex="-1" autocomplete="off">
+      </div>
 
       <!-- WHAT ARE YOU LOOKING FOR -->
       <label>What are you looking for?</label>
       <div class="radio-group">
-        <label>Investor looking for startups <input type="radio" name="type"> </label>
-        <label>Startup looking for investors <input type="radio" name="type"> </label>
-        <label>Industry expert networking <input type="radio" name="type"></label>
-        <label>Other <input type="radio" name="type"> </label>
+        <label>Investor looking for startups <input type="radio" name="type" value="Investor looking for startups" required></label>
+        <label>Startup looking for investors <input type="radio" name="type" value="Startup looking for investors"></label>
+        <label>Industry expert networking <input type="radio" name="type" value="Industry expert networking"></label>
+        <label>Other <input type="radio" name="type" value="Other"></label>
       </div>
 
       <!-- COMPANY -->
@@ -69,13 +87,13 @@
       <!-- CONTACT METHOD -->
       <label>Preferred Contact Method *</label>
       <div class="radio-group">
-        <label>Phone <input type="radio" name="contactMethod" required></label>
-        <label>Email <input type="radio" name="contactMethod"> </label>
+        <label>Phone <input type="radio" name="contactMethod" value="phone" required></label>
+        <label>Email <input type="radio" name="contactMethod" value="email"></label>
       </div>
 
       <!-- CONSENT -->
       <div class="consent">
-        <input type="checkbox" required>
+        <input type="checkbox" name="consent" value="yes" required>
         <span>
           I consent to photography, recordings, and sharing my details for networking purposes.
         </span>

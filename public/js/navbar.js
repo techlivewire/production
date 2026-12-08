@@ -14,6 +14,10 @@
 
   if (!navbar || !hamburger || !drawer) return;
 
+  // Keep the collapsed mobile navigation out of the accessibility tree.
+  drawer.setAttribute("aria-hidden", "true");
+  drawer.inert = true;
+
   /* ── Scroll: add .scrolled shadow ── */
   const onScroll = () => {
     navbar.classList.toggle("scrolled", window.scrollY > 10);
@@ -27,6 +31,8 @@
     const isOpen = drawer.classList.toggle("open");
     hamburger.classList.toggle("open", isOpen);
     hamburger.setAttribute("aria-expanded", String(isOpen));
+    drawer.setAttribute("aria-hidden", String(!isOpen));
+    drawer.inert = !isOpen;
     document.body.style.overflow = isOpen ? "hidden" : "";
   });
 
@@ -56,6 +62,8 @@
     drawer.classList.remove("open");
     hamburger.classList.remove("open");
     hamburger.setAttribute("aria-expanded", "false");
+    drawer.setAttribute("aria-hidden", "true");
+    drawer.inert = true;
     document.body.style.overflow = "";
   }
 

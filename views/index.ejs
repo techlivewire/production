@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="/css/SBU.css" />
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/navbar.css" />
+  <link rel="stylesheet" href="/css/responsive-overrides.css" />
 </head>
 <script>
  <% siteContent = siteContent || {}; siteContent.deal = siteContent.deal || {}; siteContent.topics = siteContent.topics || {}; siteContent.newsletter = siteContent.newsletter || {}; siteContent.contact = siteContent.contact || {}; %> 
@@ -91,13 +92,13 @@
 
 
     <!-- Hamburger (mobile only) -->
-    <button class="nav-hamburger" id="navHamburger" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <button class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation menu" aria-controls="navDrawer" aria-expanded="false">☰</button>
 
   </div>
 </header>
 
 <!-- Mobile drawer -->
-<div class="nav-drawer" id="navDrawer">
+<div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <div class="nav-drawer-inner">
     <a href="#home">Home</a>
     <a href="#info">Info</a>
@@ -429,15 +430,28 @@
           </div>
 
           <div class="bottom-grid">
-            <div class="newsletter-card">
+            <div class="newsletter-card" id="newsletter">
               <h3><%= siteContent.newsletter.heading %></h3>
               <p><%= siteContent.newsletter.description %></p>
-              <div class="checkbox-row">
-                <input type="checkbox" id="newsletter-check" />
-                <label for="newsletter-check"><%= siteContent.newsletter.checkboxLabel %></label>
-              </div>
-              <form class="newsletter-form">
-                <input type="email" placeholder="Email*" required />
+              <% const newsletterMessages = {
+                success: "You are now subscribed to the newsletter.",
+                already: "This email address is already subscribed.",
+                invalid: "Please enter a valid email address.",
+                consent: "Please confirm that you want to receive the newsletter."
+              }; %>
+              <% if (newsletterStatus && newsletterMessages[newsletterStatus]) { %>
+                <p class="newsletter-feedback <%= newsletterStatus === 'success' || newsletterStatus === 'already' ? 'is-success' : 'is-error' %>" role="status"><%= newsletterMessages[newsletterStatus] %></p>
+              <% } %>
+              <form class="newsletter-form" method="POST" action="/newsletter/subscribe">
+                <div class="newsletter-consent">
+                  <input type="checkbox" id="newsletter-check" name="consent" value="yes" required />
+                  <label for="newsletter-check"><%= siteContent.newsletter.checkboxLabel %></label>
+                </div>
+                <input type="email" name="email" placeholder="Email*" autocomplete="email" required maxlength="254" />
+                <div class="newsletter-honeypot" aria-hidden="true">
+                  <label for="newsletter-website-confirm">Leave this field empty</label>
+                  <input id="newsletter-website-confirm" type="text" name="websiteConfirm" tabindex="-1" autocomplete="off" />
+                </div>
                 <button type="submit">Subscribe now</button>
               </form>
             </div>

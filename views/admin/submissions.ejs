@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submissions – Admin</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive-overrides.css" />
+  <style>
+    .submission-section { margin-bottom: 1.5rem; }
+    .submission-section h2 { margin: 0 0 1rem; }
+    .submission-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .submission-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .88rem; }
+    .submission-table th, .submission-table td { padding: .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid #e5e7eb; }
+    .submission-table th { background: #f3f4f6; white-space: nowrap; }
+    .submission-empty { color: #6b7280; padding: 1.25rem; }
+    .submission-url { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+<%- include('../partials/admin-nav') %>
+    </aside>
+    <main class="main">
+      <header class="header"><h1>Enquiries & Newsletter</h1></header>
+
+      <section class="card submission-section">
+        <h2>Contact enquiries <small>(latest 100)</small></h2>
+        <% if (!contactSubmissions.length) { %>
+          <p class="submission-empty">No contact enquiries have been received yet.</p>
+        <% } else { %>
+          <div class="submission-table-wrap">
+            <table class="submission-table">
+              <thead><tr><th>Date</th><th>Name / Company</th><th>Enquiry</th><th>Contact</th><th>Website</th><th>Pitch slot</th></tr></thead>
+              <tbody>
+                <% contactSubmissions.forEach(item => { %>
+                  <tr>
+                    <td><%= new Date(item.createdAt).toLocaleString() %></td>
+                    <td><strong><%= item.name %></strong><br><%= item.company %></td>
+                    <td><%= item.enquiryType %></td>
+                    <td><%= item.phone %><br><%= item.email || "No email provided" %><br>Preferred: <%= item.preferredContactMethod %></td>
+                    <td class="submission-url"><a href="<%= item.website %>" target="_blank" rel="noopener noreferrer"><%= item.website %></a></td>
+                    <td><%= item.pitchSlot %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="card submission-section">
+        <h2>Newsletter subscribers <small>(latest 100 active)</small></h2>
+        <% if (!newsletterSubscribers.length) { %>
+          <p class="submission-empty">No newsletter subscribers yet.</p>
+        <% } else { %>
+          <div class="submission-table-wrap">
+            <table class="submission-table" style="min-width:480px">
+              <thead><tr><th>Email</th><th>Subscribed</th><th>Status</th></tr></thead>
+              <tbody>
+                <% newsletterSubscribers.forEach(item => { %>
+                  <tr>
+                    <td><%= item.email %></td>
+                    <td><%= new Date(item.subscribedAt || item.createdAt).toLocaleString() %></td>
+                    <td><%= item.active ? "Active" : "Inactive" %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

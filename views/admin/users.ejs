@@ -14,7 +14,7 @@
       border-radius: 7px;
       font-size: .85rem;
       font-family: inherit;
-      color: #333;
+      color: white;
       width: 240px;
     }
     .search-form input:focus { outline: none; border-color: #1c1430; }
@@ -51,13 +51,13 @@
       font-size: .72rem;
       letter-spacing: .08em;
       text-transform: uppercase;
-      color: #666;
+      color: #888;
       border-bottom: 2px solid #e8dcc8;
     }
-    .users-table td { padding: .7rem 1rem; border-bottom: 1px solid #eee; vertical-align: middle; color: #444; }
+    .users-table td { padding: .7rem 1rem; border-bottom: 1px solid #eee; vertical-align: middle; color: #888; }
     .users-table tr:hover td { background: #fafafa; }
 
-    .user-name  { font-weight: 600; color: #1c1430; }
+    .user-name  { font-weight: 600; color: #888; }
     .user-email { font-size: .8rem; color: #888; margin-top: .1rem; }
     .user-org   { font-size: .78rem; color: #aaa; }
 
@@ -88,18 +88,13 @@
     .empty-row td { text-align:center; color:#aaa; padding:2.5rem; font-style:italic; }
     .truncate { max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   </style>
+  <link rel="stylesheet" href="/css/responsive-overrides.css" />
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
     <h2>Admin Panel</h2>
-    <nav>
-      <a href="/admin">Dashboard</a>
-      <a href="/admin/users" class="active">Users</a>
-      <a href="/admin/elibrary">eLibrary</a>
-      <a href="/admin/pages">Pages</a>
-
-    </nav>
+<%- include('../partials/admin-nav') %>
   </aside>
 
   <main class="main">

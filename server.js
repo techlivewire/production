@@ -15,6 +15,7 @@ const session      = require("express-session");
 const MongoStore   = require("connect-mongo").default;
 const tenantResolver = require("./middleware/tenantResolver");
 const requireTenant = require("./middleware/requireTenant");
+const requireAdmin = require("./middleware/requireAdmin");
 const siteController = require("./controllers/siteController");
 
 const app = express();
@@ -30,6 +31,8 @@ const aboutRepo   = require("./models/about");
 const Page        = require("./models/Page");
 const Tenant      = require("./models/Tenant");
 const SiteContent = require("./models/SiteContent");
+const ContactSubmission = require("./models/ContactSubmission");
+const NewsletterSubscriber = require("./models/NewsletterSubscriber");
 const siteMetaRepo = require("./models/siteMeta");
 
 // ── Config ────────────────────────────────────────────────────────────────────
@@ -40,6 +43,7 @@ const MONGO_URI      = process.env.MONGO_URI || process.env.MONGODB_URI;
 // ── Routes ────────────────────────────────────────────────────────────────────
 const eLibraryRoutes = require("./routes/eLibraryRoutes");
 const authRoutes     = require("./routes/authRoutes");
+const submissionRoutes = require("./routes/submissionRoutes");
 
 // ── App settings ──────────────────────────────────────────────────────────────
 app.set("trust proxy", 1);
@@ -55,14 +59,19 @@ app.use("/uploads", express.static("uploads"));
 
 // ── Sessions ──────────────────────────────────────────────────────────────────
 app.use(session({
-  secret: process.env.SESSION_SECRET || "sbu-secret-key",
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({
     mongoUrl: MONGO_URI,
     collectionName: "sessions",
   }),
-  cookie: { maxAge: 1000 * 60 * 60 * 24 * 7, httpOnly: true }
+  cookie: {
+    maxAge: 1000 * 60 * 60 * 24 * 7,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  }
 }));
 
 // ── Global locals (must run before any view-rendering routes) ──────────────────
@@ -76,14 +85,6 @@ app.use((req, res, next) => {
 // ── Tenant resolution (must run before any tenant-aware routes) ────────────────
 app.use(tenantResolver);
 
-// auth the admin
-function requireAdmin(req, res, next) {
-  if (!req.session.userId || req.session.userRole !== "admin") {
-    return res.status(403).render("errors/403");
-  }
-  next();
-}
-
 // ── Health check ──────────────────────────────────────────────────────────────
 app.get('/health', (req, res) => res.status(200).send('OK'));
 
@@ -92,19 +93,10 @@ app.use("/", require("./routes/siteRoutes"));
 app.use(require("./routes/eventRoutes"));
 app.use(eLibraryRoutes);
 app.use(authRoutes);
+app.use(submissionRoutes);
 
 
 
-// ── Start server ──────────────────────────────────────────────────────────────
-const PORT = process.env.PORT || 8080;
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on port ${PORT}`);
-});
-
-// ── Connect DB ────────────────────────────────────────────────────────────────
-connectDb()
-  .then(() => console.log("MongoDB connected"))
-  .catch(err => console.error("MongoDB connection failed:", err));
 
 
 
@@ -172,7 +164,21 @@ app.get("/admin", requireAdmin, async (req, res) => {
 });
 
 // GET /admin/pages  — page editor
-app.get("/admin/pages", async (req, res) => {
+app.get("/admin/submissions", requireAdmin, async (req, res) => {
+  try {
+    if (!req.tenantId) return res.status(404).render("tenant-not-found");
+    const [contactSubmissions, newsletterSubscribers] = await Promise.all([
+      ContactSubmission.find({ tenantId: req.tenantId }).sort({ createdAt: -1 }).limit(100).lean(),
+      NewsletterSubscriber.find({ tenantId: req.tenantId, active: true }).sort({ subscribedAt: -1 }).limit(100).lean(),
+    ]);
+    res.render("admin/submissions", { contactSubmissions, newsletterSubscribers });
+  } catch (err) {
+    console.error("Admin submissions error:", err);
+    res.status(500).send("Failed to load submissions");
+  }
+});
+
+app.get("/admin/pages", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
@@ -259,7 +265,7 @@ app.post("/updateSiteMeta",requireAdmin, upload.single("favicon"), async (req, r
 });
 
 
-app.post("/updatePage", async (req, res) => {
+app.post("/updatePage", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
@@ -272,7 +278,7 @@ app.post("/updatePage", async (req, res) => {
 });
 
 // POST /updatePageStructured
-app.post("/updatePageStructured", async (req, res) => {
+app.post("/updatePageStructured", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId  = req.tenant._id;
@@ -309,13 +315,13 @@ app.post("/updatePageStructured", async (req, res) => {
 
 
 
-app.get("/contact", (req, res) => {
-  res.render("contact");
+app.get("/contact", requireTenant, (req, res) => {
+  res.render("contact", { status: req.query.status || null });
 });
 
 
 
-app.post("/updateLogo", upload.single("image"), async (req, res) => {
+app.post("/updateLogo", requireAdmin, upload.single("image"), async (req, res) => {
   try {
     if (!req.tenant) {
       return res.status(404).render("tenant-not-found");
@@ -355,7 +361,7 @@ app.post("/updateLogo", upload.single("image"), async (req, res) => {
 
 
 
-app.post("/updateColCard", upload.array("images", 5), async (req, res) => {
+app.post("/updateColCard", requireAdmin, upload.array("images", 5), async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found")
 
@@ -392,7 +398,7 @@ app.post("/updateColCard", upload.array("images", 5), async (req, res) => {
 
 
 
-app.post("/updateColor", async (req, res) => {
+app.post("/updateColor", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found")
 
@@ -423,7 +429,7 @@ app.post("/updateColor", async (req, res) => {
 
 
 
-app.post("/updateTitle",  upload.single("image") , async (req, res) => {
+app.post("/updateTitle", requireAdmin, upload.single("image"), async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found")
 
@@ -467,7 +473,7 @@ app.post("/updateTitle",  upload.single("image") , async (req, res) => {
 
 
 
-app.post("/updateVideo", async (req, res) => {
+app.post("/updateVideo", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found")
 
@@ -497,7 +503,7 @@ app.post("/updateVideo", async (req, res) => {
 
 
 
-app.post("/updateAbout", upload.array("images", 10), async (req, res) => {
+app.post("/updateAbout", requireAdmin, upload.array("images", 10), async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found")
 
@@ -533,7 +539,7 @@ app.post("/updateAbout", upload.array("images", 10), async (req, res) => {
 
 
 
-app.post("/updateDeal", async (req, res) => {
+app.post("/updateDeal", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
@@ -558,7 +564,7 @@ app.post("/updateDeal", async (req, res) => {
   }
 });
 
-app.post("/updateTopics", async (req, res) => {
+app.post("/updateTopics", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
@@ -583,7 +589,7 @@ app.post("/updateTopics", async (req, res) => {
   }
 });
 
-app.post("/updateNewsletter", async (req, res) => {
+app.post("/updateNewsletter", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
@@ -605,7 +611,7 @@ app.post("/updateNewsletter", async (req, res) => {
   }
 });
 
-app.post("/updateContact", async (req, res) => {
+app.post("/updateContact", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
@@ -628,3 +634,33 @@ app.post("/updateContact", async (req, res) => {
 });
 
 
+
+
+// Start only after MongoDB is connected. Tenant resolution and session storage
+// both depend on MongoDB, so accepting requests before the connection is ready
+// can produce intermittent first-request failures.
+async function startServer() {
+  const port = Number(process.env.PORT) || 8080;
+  const sessionSecret = process.env.SESSION_SECRET;
+
+  if (!sessionSecret || sessionSecret.length < 32) {
+    throw new Error("SESSION_SECRET must be configured with at least 32 characters.");
+  }
+
+  await connectDb();
+  await NewsletterSubscriber.createIndexes();
+  console.log("MongoDB connected; submission indexes verified");
+
+  return app.listen(port, "0.0.0.0", () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
+
+if (require.main === module) {
+  startServer().catch((error) => {
+    console.error("Application startup failed:", error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { app, startServer };
