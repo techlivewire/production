@@ -374,29 +374,28 @@ position:fixed;
 /* ============================================================
    7. VIDEO SECTION
    ============================================================ */
+
+/* Video section - compact viewport-friendly layout */
 .video-section {
-  background: var(--primary);
-  padding: 3rem 0 3.5rem;
+    padding: clamp(24px, 4vh, 40px) 20px;
+    min-height: calc(100svh - 60px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .video-frame {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 1.25rem;
+    width: 100%;
+    max-width: 900px;
+    margin: 20px auto 0;
 }
 
 .video-placeholder {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #222;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #e0e0e0;
-  font-size: 0.9rem;
-  position: relative;
-  overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 75svh;
+    overflow: hidden;
+    position: relative;
 }
 
 /* Play button pseudo-elements (shown when no iframe present) */
@@ -429,11 +428,11 @@ position:fixed;
 }
 
 .video-placeholder iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
 }
 
 
@@ -1795,4 +1794,22 @@ footer .wrapper {
     border-bottom-width: 7px;
     border-left-width: 13px;
   }
+}
+
+
+
+/* Smaller screens */
+@media (max-width: 768px) {
+    .video-section {
+        min-height: auto;
+        padding: 30px 16px;
+    }
+
+    .video-frame {
+        margin-top: 14px;
+    }
+
+    .video-placeholder {
+        max-height: 60svh;
+    }
 }

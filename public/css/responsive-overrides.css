@@ -772,6 +772,7 @@ textarea {
   .nav-logo .logo-img {
     width: 40px;
     height: 40px;
+    border-radius: 15px;
   }
 
   .nav-logo .logo-text span:first-child {
