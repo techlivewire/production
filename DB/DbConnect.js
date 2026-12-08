@@ -1,43 +1,41 @@
 
-
-
-
-// this is for railways
-
-
 const mongoose = require("mongoose");
 
 const MONGO_URI = process.env.MONGO_URI;
-console.log("MONGO_URI exists:", !!process.env.MONGO_URI);
-
 
 if (!MONGO_URI) {
-  throw new Error("MONGO_URI is not defined in environment variables");
+    throw new Error("MONGO_URI is not defined in environment variables");
 }
 
 let cached = global.mongoose;
 
 if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null };
+    cached = global.mongoose = {
+        conn: null,
+        promise: null
+    };
 }
 
 async function connectDb() {
-  if (cached.conn) return cached.conn;
+    if (cached.conn) {
+        return cached.conn;
+    }
 
-  if (!cached.promise) {
-    cached.promise = await mongoose.connect(MONGO_URI, {
-      bufferCommands: false,
-    });
-  }
+    if (!cached.promise) {
+        cached.promise = mongoose
+            .connect(MONGO_URI, {
+                bufferCommands: false
+            })
+            .then(() => mongoose.connection)
+            .catch((error) => {
+                cached.promise = null;
+                throw error;
+            });
+    }
 
-  try {
     cached.conn = await cached.promise;
-  } catch (err) {
-    cached.promise = null; // 🔥 important fix
-    throw err;
-  }
 
-  return cached.conn;
+    return cached.conn;
 }
 
 module.exports = connectDb;
