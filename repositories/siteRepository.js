@@ -8,12 +8,8 @@ const Video = require("../models/video");
 const About = require("../models/about");
 const SiteContent = require("../models/SiteContent");
 const Event = require("../models/Event");
+const SiteMeta = require("../models/siteMeta");
 
-/**
- * Repositories for everything the home page ("/") needs.
- * Each one is just a BaseRepository bound to its model -
- * no per-model boilerplate required.
- */
 module.exports = {
   colorRepo: new BaseRepository(Color),
   titleRepo: new BaseRepository(Title),
@@ -23,4 +19,5 @@ module.exports = {
   aboutRepo: new BaseRepository(About),
   siteContentRepo: new BaseRepository(SiteContent),
   eventRepo: new BaseRepository(Event),
+  siteMetaRepo: new BaseRepository(SiteMeta),
 };

@@ -36,7 +36,7 @@ async function postUpdateEvent(req, res, next) {
 async function getDeleteEvent(req, res, next) {
   try {
     await eventService.deleteEvent(req.tenantId, req.params.id);
-    res.redirect("/");
+    res.redirect(req.get('referer') || '/');
   } catch (err) {
     next(err);
   }

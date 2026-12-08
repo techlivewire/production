@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Sustainable Business Union – Green Tech Revolution</title>
+  <title><%= siteMeta?.pageTitle || "SBU" %></title>
 
   <!-- Favicon -->
-<link rel="icon" href="/favicon.png" type="image/png">
-<link rel="shortcut icon" href="/favicon.png" type="image/png">
+  <link rel="icon" href="<%= siteMeta?.favicon || '/favicon.png' %>" type="image/png" />
+  <link rel="shortcut icon" href="<%= siteMeta?.favicon || '/favicon.png' %>" type="image/png" />
+
   <!-- Google Font -->
   <link
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
@@ -65,7 +66,7 @@
       <li><a href="#home">Home</a></li>
       <li><a href="#info">Info</a></li>
       <li><a href="#events">Events</a></li>
-      <a href="/elibrary">eLibrary</a>
+     <li><a href="/elibrary">eLibrary</a></li>
       <li><a href="/contact">Contact</a></li>
       <% if (userRole === "admin") { %>
   

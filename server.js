@@ -30,6 +30,7 @@ const aboutRepo   = require("./models/about");
 const Page        = require("./models/Page");
 const Tenant      = require("./models/Tenant");
 const SiteContent = require("./models/SiteContent");
+const siteMetaRepo = require("./models/siteMeta");
 
 // ── Config ────────────────────────────────────────────────────────────────────
 const upload         = require("./config/multer");
@@ -147,12 +148,12 @@ connectDb()
 
 // for form pre fill  
 
-app.get("/admin", requireAdmin , async (req, res) => {
+app.get("/admin", requireAdmin, async (req, res) => {
   try {
     if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
 
-    const [events, colors, titles, logo, colCard, video, about, siteContent] = await Promise.all([
+    const [events, colors, titles, logo, colCard, video, about, siteContent, siteMeta] = await Promise.all([
       Event.find({ tenantId }).sort({ date: 1 }),
       colorRepo.findOne({ tenantId }),
       titleRepo.findOne({ tenantId }),
@@ -161,14 +162,14 @@ app.get("/admin", requireAdmin , async (req, res) => {
       videoRepo.findOne({ tenantId }),
       aboutRepo.findOne({ tenantId }),
       SiteContent.findOne({ tenantId }),
+      siteMetaRepo.findOne({ tenantId }),
     ]);
 
-    res.render("admin", { events, colors, titles, logo, colCard, video, about, siteContent });
+    res.render("admin", { events, colors, titles, logo, colCard, video, about, siteContent, siteMeta });
   } catch (err) {
     res.status(500).send("Failed");
   }
 });
-
 
 // GET /admin/pages  — page editor
 app.get("/admin/pages", async (req, res) => {
@@ -221,6 +222,39 @@ app.get("/terms", async (req, res) => {
     res.render("terms", { pageData: page?.structuredContent || null });
   } catch (err) {
     res.status(500).send("Failed");
+  }
+});
+
+// edit favicon and page title
+app.post("/updateSiteMeta",requireAdmin, upload.single("favicon"), async (req, res) => {
+  try {
+    if (!req.tenant) {
+      return res.status(404).render("tenant-not-found");
+    }
+
+    const tenantId = req.tenant._id;
+    const { pageTitle } = req.body;
+
+    let updateData = {
+      tenantId,
+      pageTitle
+    };
+
+    // Only update favicon if a new file is uploaded
+    if (req.file) {
+      updateData.favicon = "/uploads/" + req.file.filename;
+    }
+
+    await siteMetaRepo.findOneAndUpdate(
+      { tenantId },
+      updateData,
+      { upsert: true, new: true }
+    );
+
+    res.redirect(req.get("referer") || "/");
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to update favicon and page title");
   }
 });
 

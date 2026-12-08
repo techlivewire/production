@@ -68,7 +68,7 @@
                 <td><%= event.location %></td>
                 <td>
                   <a href="/editEvent/<%= event._id %>"><button type="button">Edit</button></a>
-                  <form method="POST" action="/deleteEvent/<%= event._id %>">
+                  <form method="DELETE" action="/deleteEvent/<%= event._id %>">
                     <button type="submit">Delete</button>
                   </form>
                 </td>
@@ -124,26 +124,44 @@
         </form>
       </div>
 
-      <!-- Logo -->
+
+<!-- favicon and title -->
       <div class="card">
-        <h2>Update Logo</h2>
-        <form action="/updateLogo" method="POST" enctype="multipart/form-data">
-          <div class="grid">
-            <!-- <input type="file" name="image" accept="image/*"> -->
+  <h2>Update Site Metadata</h2>
+  <form action="/updateSiteMeta" method="POST" enctype="multipart/form-data">
+    <div class="grid">
+      <% if (siteMeta?.favicon) { %>
+        <img src="<%= siteMeta.favicon %>" style="height:32px;width:32px;border-radius:6px;margin-bottom:.5rem;display:block">
+        <small style="color:#888;font-size:.75rem">Current favicon — upload new to replace</small>
+      <% } %>
+      <input type="file" name="favicon" accept="image/*,.ico">
 
-            <% if (logo?.image) { %>
-  <img src="<%= logo.image %>" style="height:50px;border-radius:6px;margin-bottom:.5rem;display:block">
-  <small style="color:#888;font-size:.75rem">Current image — upload new to replace</small>
-<% } %>
-<input type="file" name="image" accept="image/*">
+      <input type="text" name="pageTitle" value="<%= siteMeta?.pageTitle || '' %>" placeholder="Page Title">
+    </div>
+    <button type="submit">Update Metadata</button>
+  </form>
+</div>
+
+      <!-- Logo -->
+        <div class="card">
+          <h2>Update Logo</h2>
+          <form action="/updateLogo" method="POST" enctype="multipart/form-data">
+            <div class="grid">
+              <!-- <input type="file" name="image" accept="image/*"> -->
+
+              <% if (logo?.image) { %>
+    <img src="<%= logo.image %>" style="height:50px;border-radius:6px;margin-bottom:.5rem;display:block">
+    <small style="color:#888;font-size:.75rem">Current image — upload new to replace</small>
+  <% } %>
+  <input type="file" name="image" accept="image/*">
 
 
-            <input type="text" name="logoTextTop"    value="<%= logo?.logoTextTop    || '' %>" placeholder="Top Text">
-            <input type="text" name="logoTextBottom" value="<%= logo?.logoTextBottom || '' %>" placeholder="Bottom Text">
-          </div>
-          <button type="submit">Update Logo</button>
-        </form>
-      </div>
+              <input type="text" name="logoTextTop"    value="<%= logo?.logoTextTop    || '' %>" placeholder="Top Text">
+              <input type="text" name="logoTextBottom" value="<%= logo?.logoTextBottom || '' %>" placeholder="Bottom Text">
+            </div>
+            <button type="submit">Update Logo</button>
+          </form>
+        </div>
 
       <!-- Col Card -->
       <div class="card">

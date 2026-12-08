@@ -7,6 +7,7 @@ const {
   aboutRepo,
   siteContentRepo,
   eventRepo,
+  siteMetaRepo,
 } = require("../repositories/siteRepository");
 
 // Centralized fallback content - previously scattered inline in server.js
@@ -31,6 +32,10 @@ const DEFAULTS = {
     description: "We are committed to innovation.",
     images: [],
   },
+  siteMeta: {
+    pageTitle: "Sustainable Business Union – Green Tech Revolution",
+    favicon: "/favicon.png",
+  },
 };
 
 /**
@@ -39,7 +44,7 @@ const DEFAULTS = {
  * controllers stay thin, repositories stay dumb.
  */
 async function getHomePageData(tenantId) {
-  const [colors, titles, events, logo, colCard, video, about, siteContent] =
+  const [colors, titles, events, logo, colCard, video, about, siteContent, siteMeta] =
     await Promise.all([
       colorRepo.findOne(tenantId),
       titleRepo.findOne(tenantId),
@@ -49,6 +54,7 @@ async function getHomePageData(tenantId) {
       videoRepo.findOne(tenantId),
       aboutRepo.findOne(tenantId),
       siteContentRepo.findOne(tenantId),
+      siteMetaRepo.findOne(tenantId),
     ]);
 
   return {
@@ -60,6 +66,7 @@ async function getHomePageData(tenantId) {
     video: video || DEFAULTS.video,
     about: about || DEFAULTS.about,
     siteContent: siteContent || {},
+    siteMeta: siteMeta || DEFAULTS.siteMeta,
   };
 }
 
