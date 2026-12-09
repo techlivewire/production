@@ -649,7 +649,7 @@ position:fixed;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  min-height: 230px;
+  min-height: 0px;
 }
 
 .deal-card h4 {
