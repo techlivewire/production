@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const siteContentSchema = new mongoose.Schema({
-  tenantId: { type: mongoose.Schema.Types.ObjectId, ref: "Tenant", required: true },
+  tenantId: { type: mongoose.Schema.Types.ObjectId, ref: "Tenant", required: true, index: true },
 
   // ── Deal Section ──────────────────────────────────────────────────────────
   deal: {

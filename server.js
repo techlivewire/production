@@ -1,61 +1,75 @@
-process.on('uncaughtException', err => {
-  console.error('UNCAUGHT EXCEPTION:', err);
+process.on("uncaughtException", (err) => {
+  console.error("UNCAUGHT EXCEPTION:", err);
+  process.exit(1);
 });
 
-process.on('unhandledRejection', err => {
-  console.error('UNHANDLED REJECTION:', err);
+process.on("unhandledRejection", (err) => {
+  console.error("UNHANDLED REJECTION:", err);
 });
 
-console.log("SERVER FILE LOADED");
 require("dotenv").config();
 
-const express      = require("express");
-const path         = require("path");
-const session      = require("express-session");
-const MongoStore   = require("connect-mongo").default;
+const express = require("express");
+const path = require("path");
+const session = require("express-session");
+const MongoStore = require("connect-mongo").default;
 const tenantResolver = require("./middleware/tenantResolver");
 const requireTenant = require("./middleware/requireTenant");
 const requireAdmin = require("./middleware/requireAdmin");
-const siteController = require("./controllers/siteController");
+const { securityHeaders, sameOriginGuard } = require("./middleware/security");
 
 const app = express();
 
 // ── Models ────────────────────────────────────────────────────────────────────
-const Event       = require("./models/Event");
-const colorRepo   = require("./models/color");
-const titleRepo   = require("./models/title");
-const logoRepo    = require("./models/logo");
+const Event = require("./models/Event");
+const colorRepo = require("./models/color");
+const titleRepo = require("./models/title");
+const logoRepo = require("./models/logo");
 const colCardRepo = require("./models/colCard");
-const videoRepo   = require("./models/video");
-const aboutRepo   = require("./models/about");
-const Page        = require("./models/Page");
-const Tenant      = require("./models/Tenant");
+const videoRepo = require("./models/video");
+const aboutRepo = require("./models/about");
+const Page = require("./models/Page");
 const SiteContent = require("./models/SiteContent");
 const ContactSubmission = require("./models/ContactSubmission");
 const NewsletterSubscriber = require("./models/NewsletterSubscriber");
 const siteMetaRepo = require("./models/siteMeta");
 
 // ── Config ────────────────────────────────────────────────────────────────────
-const upload         = require("./config/multer");
-const connectDb      = require("./DB/DbConnect");
-const MONGO_URI      = process.env.MONGO_URI || process.env.MONGODB_URI;
+const upload = require("./config/multer");
+const connectDb = require("./DB/DbConnect");
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 const eLibraryRoutes = require("./routes/eLibraryRoutes");
-const authRoutes     = require("./routes/authRoutes");
+const authRoutes = require("./routes/authRoutes");
 const submissionRoutes = require("./routes/submissionRoutes");
 
+// ── Validation helpers ────────────────────────────────────────────────────────
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+function safeHex(val, fallback) {
+  return typeof val === "string" && HEX_COLOR_RE.test(val.trim()) ? val.trim() : fallback;
+}
+function safeHttpUrl(val, fallback = "") {
+  if (typeof val !== "string" || !val.trim()) return fallback;
+  try {
+    const parsed = new URL(val.trim());
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 // ── App settings ──────────────────────────────────────────────────────────────
+app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
-// ── Body parsing & static ────────────────────────────────────────────────────
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// ── Security headers & body parsing ──────────────────────────────────────────
+app.use(securityHeaders);
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(express.static("public"));
-app.use(express.static("admin"));
-app.use("/uploads", express.static("uploads"));
 
 // ── Sessions ──────────────────────────────────────────────────────────────────
 app.use(session({
@@ -71,14 +85,17 @@ app.use(session({
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-  }
+  },
 }));
+
+// ── CSRF Same-Origin guard for state-changing requests ───────────────────────
+app.use(sameOriginGuard);
 
 // ── Global locals (must run before any view-rendering routes) ──────────────────
 app.use((req, res, next) => {
-  res.locals.currentUser     = req.session.userId || null;
+  res.locals.currentUser = req.session.userId || null;
   res.locals.currentUserName = req.session.userName || null;
-  res.locals.userRole        = req.session.userRole || null;
+  res.locals.userRole = req.session.userRole || null;
   next();
 });
 
@@ -86,7 +103,7 @@ app.use((req, res, next) => {
 app.use(tenantResolver);
 
 // ── Health check ──────────────────────────────────────────────────────────────
-app.get('/health', (req, res) => res.status(200).send('OK'));
+app.get("/health", (req, res) => res.status(200).send("OK"));
 
 // ── Mount routes ──────────────────────────────────────────────────────────────
 app.use("/", require("./routes/siteRoutes"));
@@ -95,56 +112,11 @@ app.use(eLibraryRoutes);
 app.use(authRoutes);
 app.use(submissionRoutes);
 
+// ── Admin Dashboard & CMS routes ─────────────────────────────────────────────
 
-
-
-
-
-
-
-// SENDING ALL THE DATA TO FILL THE PAGE
-// app.get("/", requireTenant , siteController.getHome,  async (req, res) => {
-//   try {
-//     if (!req.tenant) return res.status(404).render("tenant-not-found");
-//     const tenantId = req.tenant._id;
-
-//     const [colors, titles, events, logo, colCard, video, about, siteContent] = await Promise.all([
-//       colorRepo.findOne({ tenantId }),
-//       titleRepo.findOne({ tenantId }),
-//       Event.find({ tenantId }),
-//       logoRepo.findOne({ tenantId }),
-//       colCardRepo.findOne({ tenantId }),
-//       videoRepo.findOne({ tenantId }),
-//       aboutRepo.findOne({ tenantId }),
-//       SiteContent.findOne({ tenantId }),
-//     ]);
-
-//     res.render("index", {
-//       colors:  colors  || { primary: "#009344", secondary: "#006635", other: "#f6a623" },
-//       titles:  titles  || { title: "Green Technology", subTitle: "", heroEyebrow: "INNOVATION", heroUrl: "#" },
-//       events:  events  || [],
-//       logo:    logo    || { logoMark: "GT", logoTextTop: "Green", logoTextBottom: "Technology" },
-//       colCard: colCard || { label: "ANNOUNCEMENT", heading: "Upcoming Events", description: "Stay updated", images: [] },
-//       video:   video   || { videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-//       about:   about   || { title: "ABOUT US", description: "We are committed to innovation.", images: [] },
-//       siteContent: siteContent || {},
-//     });
-
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).send("Failed to load page");
-//   }
-// });
-
-
-
-// for form pre fill  
-
-app.get("/admin", requireAdmin, async (req, res) => {
+app.get("/admin", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
-
     const [events, colors, titles, logo, colCard, video, about, siteContent, siteMeta] = await Promise.all([
       Event.find({ tenantId }).sort({ date: 1 }),
       colorRepo.findOne({ tenantId }),
@@ -159,482 +131,343 @@ app.get("/admin", requireAdmin, async (req, res) => {
 
     res.render("admin", { events, colors, titles, logo, colCard, video, about, siteContent, siteMeta });
   } catch (err) {
-    res.status(500).send("Failed");
+    next(err);
   }
 });
 
-// GET /admin/pages  — page editor
-app.get("/admin/submissions", requireAdmin, async (req, res) => {
+app.get("/admin/submissions", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenantId) return res.status(404).render("tenant-not-found");
     const [contactSubmissions, newsletterSubscribers] = await Promise.all([
       ContactSubmission.find({ tenantId: req.tenantId }).sort({ createdAt: -1 }).limit(100).lean(),
       NewsletterSubscriber.find({ tenantId: req.tenantId, active: true }).sort({ subscribedAt: -1 }).limit(100).lean(),
     ]);
     res.render("admin/submissions", { contactSubmissions, newsletterSubscribers });
   } catch (err) {
-    console.error("Admin submissions error:", err);
-    res.status(500).send("Failed to load submissions");
+    next(err);
   }
 });
 
-app.get("/admin/pages", requireAdmin, async (req, res) => {
+app.get("/admin/pages", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
- 
     const [privacy, terms] = await Promise.all([
       Page.findOne({ name: "privacy", tenantId }),
-      Page.findOne({ name: "terms",   tenantId }),
+      Page.findOne({ name: "terms", tenantId }),
     ]);
- 
+
     const pagesData = {
       privacy: privacy?.structuredContent || {},
-      terms:   terms?.structuredContent   || {},
+      terms: terms?.structuredContent || {},
     };
- 
+
     res.render("admin/page-editor", { pagesData });
   } catch (err) {
-    res.status(500).send("Failed to load page editor");
+    next(err);
   }
 });
 
-
-
-
-app.get("/elibrary", (req, res) => {
-  res.render("/elibrary/admin/index");
-});
-
-
-
-
-
-app.get("/privacy", async (req, res) => {
+app.get("/privacy", requireTenant, async (req, res, next) => {
   try {
-    const tenantId = req.tenant?._id;
-    const page = await Page.findOne({ name: "privacy", tenantId });
+    const page = await Page.findOne({ name: "privacy", tenantId: req.tenant._id });
     res.render("privacy", { pageData: page?.structuredContent || null });
   } catch (err) {
-    res.status(500).send("Failed");
+    next(err);
   }
 });
- 
-// GET /terms
-app.get("/terms", async (req, res) => {
+
+app.get("/terms", requireTenant, async (req, res, next) => {
   try {
-    const tenantId = req.tenant?._id;
-    const page = await Page.findOne({ name: "terms", tenantId });
+    const page = await Page.findOne({ name: "terms", tenantId: req.tenant._id });
     res.render("terms", { pageData: page?.structuredContent || null });
   } catch (err) {
-    res.status(500).send("Failed");
+    next(err);
   }
 });
-
-// edit favicon and page title
-app.post("/updateSiteMeta",requireAdmin, upload.single("favicon"), async (req, res) => {
-  try {
-    if (!req.tenant) {
-      return res.status(404).render("tenant-not-found");
-    }
-
-    const tenantId = req.tenant._id;
-    const { pageTitle } = req.body;
-
-    let updateData = {
-      tenantId,
-      pageTitle
-    };
-
-    // Only update favicon if a new file is uploaded
-    if (req.file) {
-      updateData.favicon = "/uploads/" + req.file.filename;
-    }
-
-    await siteMetaRepo.findOneAndUpdate(
-      { tenantId },
-      updateData,
-      { upsert: true, new: true }
-    );
-
-    res.redirect(req.get("referer") || "/");
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Failed to update favicon and page title");
-  }
-});
-
-
-app.post("/updatePage", requireAdmin, async (req, res) => {
-  try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found");
-    const tenantId = req.tenant._id;
-    const { name, content } = req.body;
-    await Page.findOneAndUpdate({ name, tenantId }, { name, content, tenantId }, { upsert: true });
-    res.redirect("/admin");
-  } catch (err) {
-    res.status(500).send("Failed to update page");
-  }
-});
-
-// POST /updatePageStructured
-app.post("/updatePageStructured", requireAdmin, async (req, res) => {
-  try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found");
-    const tenantId  = req.tenant._id;
-    const { name, pageTitle, lastUpdated, sections } = req.body;
- 
-    // Parse sections from form — sections is an object keyed by index
-    const parsedSections = [];
-    if (sections) {
-      Object.values(sections).forEach(sec => {
-        if (!sec.heading) return;
-        parsedSections.push({
-          heading: sec.heading,
-          points:  Array.isArray(sec.points) ? sec.points.filter(Boolean) : [sec.points].filter(Boolean),
-        });
-      });
-    }
- 
-    const structuredContent = { pageTitle, lastUpdated, sections: parsedSections };
- 
-    await Page.findOneAndUpdate(
-      { name, tenantId },
-      { name, tenantId, structuredContent },
-      { upsert: true, new: true }
-    );
- 
-    res.redirect("/admin/pages");
-  } catch (err) {
-    console.error("updatePageStructured error:", err);
-    res.status(500).send("Failed to save page");
-  }
-});
-
-
-
-
 
 app.get("/contact", requireTenant, (req, res) => {
   res.render("contact", { status: req.query.status || null });
 });
 
-
-
-app.post("/updateLogo", requireAdmin, upload.single("image"), async (req, res) => {
+app.post("/updateSiteMeta", requireTenant, requireAdmin, upload.single("favicon"), async (req, res, next) => {
   try {
-    if (!req.tenant) {
-      return res.status(404).render("tenant-not-found");
+    const tenantId = req.tenant._id;
+    const { pageTitle } = req.body;
+    const updateData = { tenantId, pageTitle };
+
+    if (req.file) {
+      updateData.favicon = "/uploads/" + req.file.filename;
     }
 
+    await siteMetaRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
+    res.redirect("/admin");
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post("/updatePage", requireTenant, requireAdmin, async (req, res, next) => {
+  try {
+    const tenantId = req.tenant._id;
+    const { name, content } = req.body;
+    await Page.findOneAndUpdate({ name, tenantId }, { name, content, tenantId }, { upsert: true });
+    res.redirect("/admin");
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post("/updatePageStructured", requireTenant, requireAdmin, async (req, res, next) => {
+  try {
+    const tenantId = req.tenant._id;
+    const { name, pageTitle, lastUpdated, sections } = req.body;
+
+    const parsedSections = [];
+    if (sections && typeof sections === "object") {
+      Object.values(sections).forEach((sec) => {
+        if (!sec || !sec.heading) return;
+        parsedSections.push({
+          heading: sec.heading,
+          points: Array.isArray(sec.points) ? sec.points.filter(Boolean) : [sec.points].filter(Boolean),
+        });
+      });
+    }
+
+    const structuredContent = { pageTitle, lastUpdated, sections: parsedSections };
+    await Page.findOneAndUpdate(
+      { name, tenantId },
+      { name, tenantId, structuredContent },
+      { upsert: true, new: true }
+    );
+
+    res.redirect("/admin/pages");
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post("/updateLogo", requireTenant, requireAdmin, upload.single("image"), async (req, res, next) => {
+  try {
     const tenantId = req.tenant._id;
     const { logoTextTop, logoTextBottom } = req.body;
+    const updateData = { tenantId, logoTextTop, logoTextBottom };
 
-    let updateData = {
-      tenantId,
-      logoTextTop,
-      logoTextBottom
-    };
-
-    // Only update image if a new file is uploaded
     if (req.file) {
       updateData.image = "/uploads/" + req.file.filename;
     }
 
-    await logoRepo.findOneAndUpdate(
-      { tenantId },
-      updateData,
-      { upsert: true, new: true }
-    );
-
+    await logoRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
     res.redirect("/");
   } catch (err) {
-    console.error(err);
-    res.status(500).send("Failed to update logo");
+    next(err);
   }
 });
 
-
-
-
-
-
-
-
-app.post("/updateColCard", requireAdmin, upload.array("images", 5), async (req, res) => {
+app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 5), async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found")
-
     const tenantId = req.tenant._id;
     const { label, heading, description } = req.body;
-
-    const updateData = {
-      tenantId,
-      label,
-      heading,
-      description
-    };
+    const updateData = { tenantId, label, heading, description };
 
     if (req.files && req.files.length > 0) {
-      updateData.images = req.files.map(file => "/uploads/" + file.filename);
+      updateData.images = req.files.map((file) => "/uploads/" + file.filename);
     }
 
-    await colCardRepo.findOneAndUpdate(
-      { tenantId },
-      updateData,
-      {
-        upsert: true,
-        new: true
-      }
-    );
-
+    await colCardRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
     res.redirect("/");
-
   } catch (err) {
-    res.status(500).send("Failed to update ColCard");
+    next(err);
   }
 });
 
-
-
-
-app.post("/updateColor", requireAdmin, async (req, res) => {
+app.post("/updateColor", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found")
-
     const tenantId = req.tenant._id;
-    const { primary, secondary, other } = req.body;
+    const primary = safeHex(req.body.primary, "#009344");
+    const secondary = safeHex(req.body.secondary, "#006635");
+    const other = safeHex(req.body.other, "#f6a623");
 
     await colorRepo.findOneAndUpdate(
       { tenantId },
-      {
-        tenantId,
-        primary,
-        secondary,
-        other
-      },
-      {
-        upsert: true,
-        new: true
-      }
+      { tenantId, primary, secondary, other },
+      { upsert: true, new: true }
     );
 
     res.redirect("/");
-
   } catch (err) {
-    res.status(500).send("Failed to update color");
+    next(err);
   }
 });
 
-
-
-
-app.post("/updateTitle", requireAdmin, upload.single("image"), async (req, res) => {
+app.post("/updateTitle", requireTenant, requireAdmin, upload.single("image"), async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found")
-
     const tenantId = req.tenant._id;
     const { title, subTitle, heroEyebrow, heroUrl, heroUrlText } = req.body;
+    const updateData = { tenantId, title, subTitle, heroEyebrow, heroUrl, heroUrlText };
 
-
-    let updateData = {
-      title,
-      subTitle,
-      heroEyebrow,
-       heroUrl,
-        heroUrlText
-
-
-    }
-
-
-    // Only update image if a new file is uploaded
-      if (req.file) {
+    if (req.file) {
       updateData.heroImage = "/uploads/" + req.file.filename;
-
     }
 
-
-    await titleRepo.findOneAndUpdate(
-      { tenantId },
-      updateData,
-      {
-        upsert: true,
-        new: true
-      }
-    );
-
+    await titleRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
     res.redirect("/");
-
   } catch (err) {
-    res.status(500).send("Failed to update title");
+    next(err);
   }
 });
 
-
-
-app.post("/updateVideo", requireAdmin, async (req, res) => {
+app.post("/updateVideo", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found")
-
     const tenantId = req.tenant._id;
-    const { videoUrl } = req.body;
+    const videoUrl = safeHttpUrl(req.body.videoUrl, "");
+    if (!videoUrl) {
+      return res.status(400).send("Invalid video URL. Only http(s) URLs are allowed.");
+    }
 
     await videoRepo.findOneAndUpdate(
       { tenantId },
-      {
-        tenantId,
-        videoUrl
-      },
-      {
-        upsert: true,
-        new: true
-      }
+      { tenantId, videoUrl },
+      { upsert: true, new: true }
     );
 
     res.redirect("/");
-
   } catch (err) {
-    res.status(500).send("Failed to update video");
+    next(err);
   }
 });
 
-
-
-
-
-app.post("/updateAbout", requireAdmin, upload.array("images", 10), async (req, res) => {
+app.post("/updateAbout", requireTenant, requireAdmin, upload.array("images", 10), async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found")
-
     const tenantId = req.tenant._id;
     const { title, description } = req.body;
-
-    const updateData = {
-      tenantId,
-      title,
-      description
-    };
+    const updateData = { tenantId, title, description };
 
     if (req.files && req.files.length > 0) {
-      updateData.images = req.files.map(file => "/uploads/" + file.filename);
+      updateData.images = req.files.map((file) => "/uploads/" + file.filename);
     }
 
-    await aboutRepo.findOneAndUpdate(
-      { tenantId },
-      updateData,
-      {
-        upsert: true,
-        new: true
-      }
-    );
-
+    await aboutRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
     res.redirect("/");
-
   } catch (err) {
-    res.status(500).send("Failed to update About section");
+    next(err);
   }
 });
 
-
-
-
-app.post("/updateDeal", requireAdmin, async (req, res) => {
+app.post("/updateDeal", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
-    const { label, pill1, pill2, title, buttonText, card1Heading, card1Text, card2Heading, card2Text, card3Heading, card3Text, card4Heading, card4Text } = req.body;
+    const {
+      label, pill1, pill2, title, buttonText,
+      card1Heading, card1Text, card2Heading, card2Text,
+      card3Heading, card3Text, card4Heading, card4Text,
+    } = req.body;
 
     await SiteContent.findOneAndUpdate(
       { tenantId },
-      { $set: {
-        tenantId,
-        "deal.label": label, "deal.pill1": pill1, "deal.pill2": pill2,
-        "deal.title": title, "deal.buttonText": buttonText,
-        "deal.card1Heading": card1Heading, "deal.card1Text": card1Text,
-        "deal.card2Heading": card2Heading, "deal.card2Text": card2Text,
-        "deal.card3Heading": card3Heading, "deal.card3Text": card3Text,
-        "deal.card4Heading": card4Heading, "deal.card4Text": card4Text,
-      }},
+      {
+        $set: {
+          tenantId,
+          "deal.label": label, "deal.pill1": pill1, "deal.pill2": pill2,
+          "deal.title": title, "deal.buttonText": buttonText,
+          "deal.card1Heading": card1Heading, "deal.card1Text": card1Text,
+          "deal.card2Heading": card2Heading, "deal.card2Text": card2Text,
+          "deal.card3Heading": card3Heading, "deal.card3Text": card3Text,
+          "deal.card4Heading": card4Heading, "deal.card4Text": card4Text,
+        },
+      },
       { upsert: true, new: true }
     );
     res.redirect("/admin");
   } catch (err) {
-    res.status(500).send("Failed to update Deal section");
+    next(err);
   }
 });
 
-app.post("/updateTopics", requireAdmin, async (req, res) => {
+app.post("/updateTopics", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
-    const { label, heading, topic1Heading, topic1Text, topic2Heading, topic2Text, topic3Heading, topic3Text, whyHeading, whyText, whyButton } = req.body;
+    const {
+      label, heading,
+      topic1Heading, topic1Text, topic2Heading, topic2Text,
+      topic3Heading, topic3Text, whyHeading, whyText, whyButton,
+    } = req.body;
 
     await SiteContent.findOneAndUpdate(
       { tenantId },
-      { $set: {
-        tenantId,
-        "topics.label": label, "topics.heading": heading,
-        "topics.topic1Heading": topic1Heading, "topics.topic1Text": topic1Text,
-        "topics.topic2Heading": topic2Heading, "topics.topic2Text": topic2Text,
-        "topics.topic3Heading": topic3Heading, "topics.topic3Text": topic3Text,
-        "topics.whyHeading": whyHeading, "topics.whyText": whyText,
-        "topics.whyButton": whyButton,
-      }},
+      {
+        $set: {
+          tenantId,
+          "topics.label": label, "topics.heading": heading,
+          "topics.topic1Heading": topic1Heading, "topics.topic1Text": topic1Text,
+          "topics.topic2Heading": topic2Heading, "topics.topic2Text": topic2Text,
+          "topics.topic3Heading": topic3Heading, "topics.topic3Text": topic3Text,
+          "topics.whyHeading": whyHeading, "topics.whyText": whyText,
+          "topics.whyButton": whyButton,
+        },
+      },
       { upsert: true, new: true }
     );
     res.redirect("/admin");
   } catch (err) {
-    res.status(500).send("Failed to update Topics section");
+    next(err);
   }
 });
 
-app.post("/updateNewsletter", requireAdmin, async (req, res) => {
+app.post("/updateNewsletter", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
     const { heading, description, checkboxLabel } = req.body;
 
     await SiteContent.findOneAndUpdate(
       { tenantId },
-      { $set: {
-        tenantId,
-        "newsletter.heading": heading,
-        "newsletter.description": description,
-        "newsletter.checkboxLabel": checkboxLabel,
-      }},
+      {
+        $set: {
+          tenantId,
+          "newsletter.heading": heading,
+          "newsletter.description": description,
+          "newsletter.checkboxLabel": checkboxLabel,
+        },
+      },
       { upsert: true, new: true }
     );
     res.redirect("/admin");
   } catch (err) {
-    res.status(500).send("Failed to update Newsletter");
+    next(err);
   }
 });
 
-app.post("/updateContact", requireAdmin, async (req, res) => {
+app.post("/updateContact", requireTenant, requireAdmin, async (req, res, next) => {
   try {
-    if (!req.tenant) return res.status(404).render("tenant-not-found");
     const tenantId = req.tenant._id;
     const { email, address, phone } = req.body;
 
     await SiteContent.findOneAndUpdate(
       { tenantId },
-      { $set: {
-        tenantId,
-        "contact.email": email,
-        "contact.address": address,
-        "contact.phone": phone,
-      }},
+      {
+        $set: {
+          tenantId,
+          "contact.email": email,
+          "contact.address": address,
+          "contact.phone": phone,
+        },
+      },
       { upsert: true, new: true }
     );
     res.redirect("/admin");
   } catch (err) {
-    res.status(500).send("Failed to update Contact");
+    next(err);
   }
 });
 
-
-
+// ── Global error handler ─────────────────────────────────────────────────────
+app.use((err, req, res, next) => {
+  console.error("Unhandled request error:", err);
+  if (err && err.name === "MulterError") {
+    return res.status(400).send(`Upload error: ${err.message}`);
+  }
+  const status = err && Number.isInteger(err.status) ? err.status : 500;
+  const message = status < 500 ? err.message : "Internal server error";
+  res.status(status).send(message);
+});
 
 // Start only after MongoDB is connected. Tenant resolution and session storage
 // both depend on MongoDB, so accepting requests before the connection is ready

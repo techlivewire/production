@@ -1,10 +1,14 @@
+const mongoose = require("mongoose");
 const eventService = require("../services/eventService");
 
 // GET /editEvent/:id
 async function getEditEvent(req, res, next) {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).send("Invalid event ID");
+    }
     const event = await eventService.getEventForEdit(req.tenantId, req.params.id);
-    if (!event) return res.send("Event not found");
+    if (!event) return res.status(404).send("Event not found");
     res.render("edit", { event });
   } catch (err) {
     next(err);
@@ -25,6 +29,9 @@ async function postAddEvent(req, res, next) {
 // POST /updateEvent/:id
 async function postUpdateEvent(req, res, next) {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).send("Invalid event ID");
+    }
     await eventService.updateEvent(req.tenantId, req.params.id, req.body);
     res.redirect("/admin");
   } catch (err) {
@@ -32,11 +39,14 @@ async function postUpdateEvent(req, res, next) {
   }
 }
 
-// GET /deleteEvent/:id
-async function getDeleteEvent(req, res, next) {
+// POST /deleteEvent/:id
+async function postDeleteEvent(req, res, next) {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).send("Invalid event ID");
+    }
     await eventService.deleteEvent(req.tenantId, req.params.id);
-    res.redirect(req.get('referer') || '/');
+    res.redirect("/admin");
   } catch (err) {
     next(err);
   }
@@ -46,5 +56,5 @@ module.exports = {
   getEditEvent,
   postAddEvent,
   postUpdateEvent,
-  getDeleteEvent,
+  postDeleteEvent,
 };

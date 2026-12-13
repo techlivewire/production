@@ -1,11 +1,11 @@
 {
-  "name": "adding-features",
+  "name": "sustainable-business-union",
   "version": "1.0.0",
-  "description": "\ufffd\ufffd#\u0000 \u0000s\u0000b\u0000u\u0000\r\u0000 \u0000",
+  "description": "Sustainable Business Union multi-tenant CMS and eLibrary platform",
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "main": "admin.js",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

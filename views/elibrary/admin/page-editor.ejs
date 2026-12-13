@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= isNew ? 'नया eLibrary पृष्ठ' : 'पृष्ठ संपादित करें' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive-overrides.css">
+  <link rel="stylesheet" href="/css/elibrary-pages-admin.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+      <%- include('../../partials/admin-nav') %>
+    </aside>
+    <main class="main page-admin-main">
+      <header class="page-admin-header">
+        <div>
+          <span class="eyebrow">PAGE BUILDER</span>
+          <h1><%= isNew ? 'नया eLibrary पृष्ठ' : 'पृष्ठ संपादित करें' %></h1>
+          <p>सभी बदलाव इस पृष्ठ की अपनी सामग्री में सेव होंगे।</p>
+        </div>
+        <a class="secondary-btn" href="/admin/elibrary/pages">← सभी पृष्ठ</a>
+      </header>
+
+      <% if (error) { %><div class="form-error" role="alert"><%= error %></div><% } %>
+
+      <form class="page-editor-form" method="post" action="<%= isNew ? '/admin/elibrary/pages' : '/admin/elibrary/pages/' + page._id %>" id="pageEditor">
+        <section class="editor-panel">
+          <h2>पृष्ठ की जानकारी</h2>
+          <div class="form-grid">
+            <label>पृष्ठ का नाम
+              <input name="title" required maxlength="120" value="<%= page.title || '' %>" placeholder="उदाहरण: वैदिक साहित्य">
+            </label>
+            <label>URL slug
+              <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="<%= page.slug || '' %>" placeholder="vedic-literature">
+              <small>केवल अंग्रेज़ी के छोटे अक्षर, अंक और hyphen।</small>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" name="isHome" <%= page.isHome ? 'checked' : '' %>>
+              इसे मुख्य eLibrary landing page बनाएं
+            </label>
+            <label>स्थिति
+              <select name="status">
+                <option value="draft" <%= page.status === 'draft' ? 'selected' : '' %>>Draft</option>
+                <option value="published" <%= page.status === 'published' ? 'selected' : '' %>>Published</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="editor-panel">
+          <h2>Hero Section</h2>
+          <div class="form-grid">
+            <label>छोटा परिचय
+              <input name="heroEyebrow" maxlength="120" value="<%= page.hero?.eyebrow || '' %>">
+            </label>
+            <label>मुख्य शीर्षक
+              <input name="heroTitle" required maxlength="200" value="<%= page.hero?.title || '' %>">
+            </label>
+            <label class="full">उपशीर्षक
+              <textarea name="heroSubtitle" rows="3" maxlength="600"><%= page.hero?.subtitle || '' %></textarea>
+            </label>
+            <label class="full">Background image URL
+              <input name="heroImage" type="text" maxlength="1000" value="<%= page.hero?.image || '' %>" placeholder="https://... या /uploads/image.jpg">
+            </label>
+            <label>Button text
+              <input name="heroButtonText" maxlength="100" value="<%= page.hero?.buttonText || '' %>">
+            </label>
+            <label>Button URL
+              <input name="heroButtonUrl" maxlength="1000" value="<%= page.hero?.buttonUrl || '/elibrary/search' %>">
+            </label>
+          </div>
+        </section>
+
+        <section class="editor-panel">
+          <div class="panel-title-row">
+            <div>
+              <h2>Page Sections</h2>
+              <p>Sections जोड़ें, हटाएं, क्रम बदलें और हर section के cards संपादित करें।</p>
+            </div>
+            <div class="panel-tools">
+              <button type="button" class="secondary-btn" id="addSection">＋ Section जोड़ें</button>
+              <button type="button" class="secondary-btn" id="resetSections">नमूना sections बहाल करें</button>
+            </div>
+          </div>
+
+          <div id="sectionBuilder" class="section-builder"></div>
+
+          <details class="advanced-json">
+            <summary>Advanced: JSON देखें / संपादित करें</summary>
+            <textarea id="sectionsEditor" rows="20" spellcheck="false"><%= JSON.stringify(page.sections || [], null, 2) %></textarea>
+            <small>आप सीधे JSON बदलकर भी सेव कर सकते हैं, या नीचे बटन दबाकर Visual Builder अपडेट कर सकते हैं।</small>
+            <button type="button" class="secondary-btn" id="applyJson">JSON से Builder अपडेट करें</button>
+          </details>
+
+          <input type="hidden" name="sectionsJson" id="sectionsJson">
+          <div id="jsonError" class="form-error" hidden></div>
+        </section>
+
+        <section class="editor-panel">
+          <h2>SEO जानकारी</h2>
+          <div class="form-grid">
+            <label>SEO title
+              <input name="seoTitle" maxlength="160" value="<%= page.seo?.title || '' %>">
+            </label>
+            <label class="full">Meta description
+              <textarea name="seoDescription" rows="3" maxlength="320"><%= page.seo?.description || '' %></textarea>
+            </label>
+          </div>
+        </section>
+
+        <div class="editor-actions">
+          <a class="secondary-btn" href="/admin/elibrary/pages">रद्द करें</a>
+          <button class="primary-btn" type="submit">पृष्ठ सेव करें</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const defaultSections = <%- JSON.stringify(defaultSections || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') %>;
+    const form = document.getElementById('pageEditor');
+    const editor = document.getElementById('sectionsEditor');
+    const hidden = document.getElementById('sectionsJson');
+    const builder = document.getElementById('sectionBuilder');
+    const errorBox = document.getElementById('jsonError');
+
+    let sections = [];
+    let jsonDirty = false;
+    try {
+      const initial = JSON.parse(editor.value || '[]');
+      sections = Array.isArray(initial) ? initial : [];
+    } catch (_) {
+      sections = [];
+    }
+
+    editor.addEventListener('input', () => {
+      jsonDirty = true;
+    });
+
+    const SECTION_HINTS = {
+      intro: 'परिचय अनुभाग: पाठ, चित्र और (वैकल्पिक) cards दिखाता है।',
+      categories: 'श्रेणी ग्रिड: सभी cards को 3-कॉलम ग्रिड में दिखाता है।',
+      featured: 'विशेष पुस्तकें: यदि कोई card नहीं जोड़ा गया है तो Featured catalogue पुस्तकें अपने-आप दिखती हैं; card जोड़ने पर आपके manual cards दिखेंगे।',
+      custom: 'कस्टम अनुभाग: अपनी पसंद के cards और वैकल्पिक बैनर चित्र दिखाता है।',
+      cta: 'कॉल-टू-एक्शन बैनर: मुख्य संदेश, बटन और (वैकल्पिक) cards दिखाता है।'
+    };
+
+    const makeField = (label, value, onChange, multiline = false, placeholder = '') => {
+      const wrap = document.createElement('label');
+      wrap.className = 'builder-field';
+      const caption = document.createElement('span');
+      caption.textContent = label;
+      wrap.appendChild(caption);
+      const control = document.createElement(multiline ? 'textarea' : 'input');
+      if (multiline) control.rows = 3;
+      else control.type = 'text';
+      if (placeholder) control.placeholder = placeholder;
+      control.value = value || '';
+      control.addEventListener('input', () => onChange(control.value));
+      wrap.appendChild(control);
+      return wrap;
+    };
+
+    function makeTypeField(value, onChange) {
+      const wrap = document.createElement('label');
+      wrap.className = 'builder-field';
+      const caption = document.createElement('span');
+      caption.textContent = 'Section type';
+      wrap.appendChild(caption);
+      const select = document.createElement('select');
+      [
+        ['intro', 'Introduction'],
+        ['categories', 'Categories / Cards'],
+        ['featured', 'Featured books'],
+        ['custom', 'Custom cards'],
+        ['cta', 'Call to action']
+      ].forEach(([v, t]) => {
+        const option = document.createElement('option');
+        option.value = v;
+        option.textContent = t;
+        select.appendChild(option);
+      });
+      select.value = value || 'custom';
+      select.addEventListener('change', () => onChange(select.value));
+      wrap.appendChild(select);
+      return wrap;
+    }
+
+    function sync() {
+      editor.value = JSON.stringify(sections, null, 2);
+      hidden.value = JSON.stringify(sections);
+      jsonDirty = false;
+    }
+
+    function render() {
+      builder.replaceChildren();
+      sections.forEach((section, index) => {
+        if (!section || typeof section !== 'object') return;
+        const card = document.createElement('article');
+        card.className = 'builder-section';
+
+        const head = document.createElement('div');
+        head.className = 'builder-section-head';
+        const heading = document.createElement('strong');
+        heading.textContent = `Section ${index + 1}: ${section.heading || 'Untitled section'}`;
+        head.appendChild(heading);
+
+        const actions = document.createElement('div');
+        actions.className = 'builder-actions';
+        [
+          ['↑', () => { if (index > 0) { [sections[index - 1], sections[index]] = [sections[index], sections[index - 1]]; render(); } }],
+          ['↓', () => { if (index < sections.length - 1) { [sections[index + 1], sections[index]] = [sections[index], sections[index + 1]]; render(); } }],
+          ['हटाएं', () => { if (confirm('इस section को हटाएं?')) { sections.splice(index, 1); render(); } }]
+        ].forEach(([text, fn]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = text === 'हटाएं' ? 'danger-btn small' : 'secondary-btn small';
+          b.textContent = text;
+          b.addEventListener('click', fn);
+          actions.appendChild(b);
+        });
+        head.appendChild(actions);
+        card.appendChild(head);
+
+        const hint = document.createElement('p');
+        hint.className = 'builder-hint';
+        hint.textContent = SECTION_HINTS[section.type || 'custom'] || '';
+        card.appendChild(hint);
+
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        const update = (key, value) => {
+          section[key] = value;
+          heading.textContent = `Section ${index + 1}: ${section.heading || 'Untitled section'}`;
+          if (key === 'type') hint.textContent = SECTION_HINTS[value] || '';
+          sync();
+        };
+
+        fields.appendChild(makeTypeField(section.type, v => update('type', v)));
+        fields.appendChild(makeField('Eyebrow', section.eyebrow, v => update('eyebrow', v)));
+        fields.appendChild(makeField('Heading', section.heading, v => update('heading', v)));
+        fields.appendChild(makeField('Description', section.description, v => update('description', v), true));
+        fields.appendChild(makeField('Image URL / path', section.image, v => update('image', v), false, 'https://... या /uploads/image.jpg'));
+        fields.appendChild(makeField('Button text', section.buttonText, v => update('buttonText', v)));
+        fields.appendChild(makeField('Button URL', section.buttonUrl, v => update('buttonUrl', v), false, '/elibrary/search'));
+
+        const visibleLabel = document.createElement('label');
+        visibleLabel.className = 'builder-visible';
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.checked = section.visible !== false;
+        check.addEventListener('change', () => update('visible', check.checked));
+        visibleLabel.append(check, document.createTextNode(' सार्वजनिक पृष्ठ पर दिखाएं'));
+        fields.appendChild(visibleLabel);
+        card.appendChild(fields);
+
+        const cardHead = document.createElement('div');
+        cardHead.className = 'builder-card-head';
+        const cardTitle = document.createElement('strong');
+        cardTitle.textContent = `Cards (${(section.cards || []).length})`;
+        cardHead.appendChild(cardTitle);
+
+        const addCardBtn = document.createElement('button');
+        addCardBtn.type = 'button';
+        addCardBtn.className = 'secondary-btn small';
+        addCardBtn.textContent = '＋ Card जोड़ें';
+        addCardBtn.addEventListener('click', () => {
+          section.cards = Array.isArray(section.cards) ? section.cards : [];
+          if (section.cards.length >= 30) {
+            errorBox.textContent = 'एक section में अधिकतम 30 cards की अनुमति है।';
+            errorBox.hidden = false;
+            return;
+          }
+          section.cards.push({ title: 'नया कार्ड', description: '', image: '', link: '/elibrary/search', label: '' });
+          render();
+        });
+        cardHead.appendChild(addCardBtn);
+        card.appendChild(cardHead);
+
+        (section.cards || []).forEach((item, ci) => {
+          const itemBox = document.createElement('div');
+          itemBox.className = 'builder-card';
+
+          const itemBar = document.createElement('div');
+          itemBar.className = 'builder-card-bar';
+          const itemLabel = document.createElement('span');
+          itemLabel.textContent = `Card ${ci + 1}`;
+          itemBar.appendChild(itemLabel);
+
+          const itemBtns = document.createElement('div');
+          itemBtns.className = 'builder-actions';
+          [
+            ['↑', () => { if (ci > 0) { [section.cards[ci - 1], section.cards[ci]] = [section.cards[ci], section.cards[ci - 1]]; render(); } }],
+            ['↓', () => { if (ci < section.cards.length - 1) { [section.cards[ci + 1], section.cards[ci]] = [section.cards[ci], section.cards[ci + 1]]; render(); } }],
+            ['Card हटाएं', () => { section.cards.splice(ci, 1); render(); }]
+          ].forEach(([text, fn]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = text === 'Card हटाएं' ? 'danger-btn small' : 'secondary-btn small';
+            b.textContent = text;
+            b.addEventListener('click', fn);
+            itemBtns.appendChild(b);
+          });
+          itemBar.appendChild(itemBtns);
+          itemBox.appendChild(itemBar);
+
+          const cardFields = document.createElement('div');
+          cardFields.className = 'builder-fields';
+          const labels = {
+            title: ['Card title', ''],
+            description: ['Card description', ''],
+            image: ['Image URL / path', 'https://... या /uploads/image.jpg'],
+            link: ['Card link', '/elibrary/search'],
+            label: ['Card label (badge)', 'उदाहरण: नया']
+          };
+          ['title', 'description', 'image', 'link', 'label'].forEach(key => {
+            cardFields.appendChild(
+              makeField(labels[key][0], item[key], v => { item[key] = v; sync(); }, key === 'description', labels[key][1])
+            );
+          });
+          itemBox.appendChild(cardFields);
+          card.appendChild(itemBox);
+        });
+
+        builder.appendChild(card);
+      });
+      sync();
+    }
+
+    document.getElementById('addSection').addEventListener('click', () => {
+      if (sections.length >= 30) {
+        errorBox.textContent = 'अधिकतम 30 sections की अनुमति है।';
+        errorBox.hidden = false;
+        return;
+      }
+      sections.push({
+        type: 'custom',
+        key: 'section-' + (sections.length + 1),
+        eyebrow: '',
+        heading: 'नया section',
+        description: '',
+        image: '',
+        buttonText: '',
+        buttonUrl: '/elibrary/search',
+        cards: [],
+        visible: true
+      });
+      render();
+    });
+
+    document.getElementById('resetSections').addEventListener('click', () => {
+      sections = JSON.parse(JSON.stringify(defaultSections));
+      render();
+      errorBox.hidden = true;
+    });
+
+    document.getElementById('applyJson').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(editor.value);
+        if (!Array.isArray(parsed)) throw new Error('Sections must be an array');
+        sections = parsed;
+        render();
+        errorBox.hidden = true;
+      } catch (e) {
+        errorBox.textContent = 'JSON त्रुटि: ' + e.message;
+        errorBox.hidden = false;
+      }
+    });
+
+    form.addEventListener('submit', event => {
+      if (jsonDirty) {
+        try {
+          const parsed = JSON.parse(editor.value);
+          if (!Array.isArray(parsed)) throw new Error('Sections must be an array');
+          sections = parsed;
+        } catch (e) {
+          event.preventDefault();
+          errorBox.textContent = 'JSON त्रुटि: ' + e.message;
+          errorBox.hidden = false;
+          return;
+        }
+      }
+      sync();
+      if (sections.length > 30) {
+        event.preventDefault();
+        errorBox.textContent = 'अधिकतम 30 sections की अनुमति है।';
+        errorBox.hidden = false;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

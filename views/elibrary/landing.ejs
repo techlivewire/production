@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= page.seo?.description || '' %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/elibrary-landing.css">
+</head>
+<body>
+<header class="el-header">
+  <a class="brand" href="/elibrary"><span class="brand-mark">अ</span><span><strong>आर्य गुरुकुल</strong><small>डिजिटल eLibrary</small></span></a>
+  <nav>
+    <a href="/">मुख्य वेबसाइट</a>
+    <a href="/elibrary/search">पुस्तकें</a>
+    <a href="/elibrary/search?libraryType=spiritual">वैदिक साहित्य</a>
+  </nav>
+  <a class="header-cta" href="/elibrary/search">पुस्तक खोजें <span>↗</span></a>
+  <button class="mobile-menu" type="button" aria-label="मेन्यू खोलें" onclick="document.body.classList.toggle('menu-open')">☰</button>
+</header>
+
+<main>
+  <section class="el-hero">
+    <% if (page.hero?.image) { %>
+      <img class="hero-bg" src="<%= page.hero.image %>" alt="" aria-hidden="true">
+    <% } %>
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+      <span class="eyebrow"><%= page.hero?.eyebrow || 'आर्य गुरुकुल eLibrary' %></span>
+      <h1><%= page.hero?.title || 'ज्ञान की परंपरा से जुड़ें' %></h1>
+      <p><%= page.hero?.subtitle || '' %></p>
+      <div class="hero-actions">
+        <a class="button-light" href="<%= page.hero?.buttonUrl || '/elibrary/search' %>"><%= page.hero?.buttonText || 'पुस्तकें खोजें' %> <span>→</span></a>
+        <a class="button-quiet" href="#explore">संग्रह देखें</a>
+      </div>
+    </div>
+    <div class="hero-note"><span class="note-icon">✦</span><span>पढ़ें · जानें · आगे बढ़ें</span></div>
+  </section>
+
+  <section class="quick-search">
+    <form action="/elibrary/search" method="get">
+      <span class="search-icon">⌕</span>
+      <input name="title" placeholder="पुस्तक, लेखक या विषय खोजें..." aria-label="पुस्तक खोजें">
+      <button type="submit">खोजें <span>→</span></button>
+    </form>
+    <p>ज्ञान के विविध विषयों में अपनी खोज शुरू करें।</p>
+  </section>
+
+  <section class="content-wrap" id="explore">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">EXPLORE THE LIBRARY</span>
+        <h2>ज्ञान के संसार में आपका स्वागत है</h2>
+        <p>अपनी रुचि के अनुसार अध्ययन सामग्री खोजें।</p>
+      </div>
+      <a class="text-link" href="/elibrary/search">सभी पुस्तकें देखें ↗</a>
+    </div>
+
+    <div class="section-grid">
+      <% (page.sections || []).filter(s => s && s.visible !== false).forEach((section) => { %>
+        <% if (section.type === 'intro') { %>
+          <article class="intro-wrapper">
+            <div class="intro-block<%= section.image ? '' : ' intro-no-image' %>">
+              <div class="intro-copy">
+                <span class="eyebrow"><%= section.eyebrow || 'हमारी eLibrary' %></span>
+                <h2><%= section.heading %></h2>
+                <p><%= section.description %></p>
+                <% if (section.buttonText) { %>
+                  <a class="text-link" href="<%= section.buttonUrl || '/elibrary/search' %>"><%= section.buttonText %> →</a>
+                <% } %>
+              </div>
+              <% if (section.image) { %>
+                <div class="intro-image"><img src="<%= section.image %>" alt="<%= section.heading %>" loading="lazy"></div>
+              <% } %>
+            </div>
+            <% if ((section.cards || []).length) { %>
+              <div class="resource-grid section-extra-cards">
+                <% section.cards.forEach((card, ci) => { %>
+                  <a class="resource-card" href="<%= card.link || '/elibrary/search' %>">
+                    <div class="resource-image">
+                      <% if (card.image) { %><img src="<%= card.image %>" alt="<%= card.title %>" loading="lazy"><% } else { %><span class="resource-symbol"><%= ['ॐ','पु','ज्ञ','✦'][ci % 4] %></span><% } %>
+                      <% if (card.label) { %><span class="resource-label"><%= card.label %></span><% } %>
+                    </div>
+                    <div class="resource-copy">
+                      <h3><%= card.title %></h3>
+                      <p><%= card.description %></p>
+                      <span class="card-link">और जानें <b>→</b></span>
+                    </div>
+                  </a>
+                <% }) %>
+              </div>
+            <% } %>
+          </article>
+        <% } else if (section.type === 'cta') { %>
+          <article class="cta-wrapper">
+            <div class="wide-cta">
+              <div>
+                <% if (section.eyebrow) { %><span class="eyebrow"><%= section.eyebrow %></span><% } %>
+                <h2><%= section.heading %></h2>
+                <p><%= section.description %></p>
+              </div>
+              <% if (section.image) { %>
+                <div class="cta-image"><img src="<%= section.image %>" alt="<%= section.heading %>" loading="lazy"></div>
+              <% } %>
+              <% if (section.buttonText) { %>
+                <a class="button-light" href="<%= section.buttonUrl || '/elibrary/search' %>"><%= section.buttonText %> →</a>
+              <% } %>
+            </div>
+            <% if ((section.cards || []).length) { %>
+              <div class="resource-grid section-extra-cards">
+                <% section.cards.forEach((card, ci) => { %>
+                  <a class="resource-card" href="<%= card.link || '/elibrary/search' %>">
+                    <div class="resource-image">
+                      <% if (card.image) { %><img src="<%= card.image %>" alt="<%= card.title %>" loading="lazy"><% } else { %><span class="resource-symbol"><%= ['ॐ','पु','ज्ञ','✦'][ci % 4] %></span><% } %>
+                      <% if (card.label) { %><span class="resource-label"><%= card.label %></span><% } %>
+                    </div>
+                    <div class="resource-copy">
+                      <h3><%= card.title %></h3>
+                      <p><%= card.description %></p>
+                      <span class="card-link">और जानें <b>→</b></span>
+                    </div>
+                  </a>
+                <% }) %>
+              </div>
+            <% } %>
+          </article>
+        <% } else { %>
+          <article class="cards-section">
+            <div class="section-heading compact">
+              <div>
+                <span class="eyebrow"><%= section.eyebrow || 'DISCOVER' %></span>
+                <h2><%= section.heading %></h2>
+                <p><%= section.description %></p>
+              </div>
+              <% if (section.buttonText) { %>
+                <a class="text-link" href="<%= section.buttonUrl || '/elibrary/search' %>"><%= section.buttonText %> ↗</a>
+              <% } %>
+            </div>
+            <% if (section.image) { %>
+              <div class="section-banner-image"><img src="<%= section.image %>" alt="<%= section.heading %>" loading="lazy"></div>
+            <% } %>
+            <div class="resource-grid">
+              <% if (section.type === 'featured' && !(section.cards || []).length && (featuredItems || []).length) { %>
+                <% featuredItems.forEach((item) => { %>
+                  <a class="resource-card" href="/elibrary/<%= item._id %>">
+                    <div class="resource-image">
+                      <span class="resource-symbol">पु</span>
+                      <span class="resource-label">विशेष पुस्तक</span>
+                    </div>
+                    <div class="resource-copy">
+                      <h3><%= item.title %></h3>
+                      <p><%= item.author || item.description || 'eLibrary संग्रह से' %></p>
+                      <span class="card-link">पुस्तक देखें <b>→</b></span>
+                    </div>
+                  </a>
+                <% }) %>
+              <% } else { %>
+                <% (section.cards || []).forEach((card, ci) => { %>
+                  <a class="resource-card" href="<%= card.link || '/elibrary/search' %>">
+                    <div class="resource-image">
+                      <% if (card.image) { %><img src="<%= card.image %>" alt="<%= card.title %>" loading="lazy"><% } else { %><span class="resource-symbol"><%= ['ॐ','पु','ज्ञ','✦'][ci % 4] %></span><% } %>
+                      <% if (card.label) { %><span class="resource-label"><%= card.label %></span><% } %>
+                    </div>
+                    <div class="resource-copy">
+                      <h3><%= card.title %></h3>
+                      <p><%= card.description %></p>
+                      <span class="card-link">और जानें <b>→</b></span>
+                    </div>
+                  </a>
+                <% }) %>
+              <% } %>
+            </div>
+          </article>
+        <% } %>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="closing-band">
+    <div>
+      <span class="eyebrow">ज्ञान ही विकास का आधार है</span>
+      <h2>हर नई खोज, सीखने का एक नया अवसर।</h2>
+      <p>आर्य गुरुकुल eLibrary में उपलब्ध संसाधनों को देखें और अपनी अध्ययन यात्रा आगे बढ़ाएं।</p>
+    </div>
+    <a class="button-light" href="/elibrary/search">पुस्तकालय में जाएं →</a>
+  </section>
+</main>
+
+<footer class="el-footer">
+  <a class="brand" href="/elibrary"><span class="brand-mark">अ</span><span><strong>आर्य गुरुकुल</strong><small>डिजिटल eLibrary</small></span></a>
+  <p>ज्ञान, अध्ययन और भारतीय ज्ञान परंपरा से जुड़ने का एक डिजिटल प्रयास।</p>
+  <div><a href="/">मुख्य वेबसाइट</a><a href="/elibrary/search">पुस्तकालय</a></div>
+  <small>© <%= new Date().getFullYear() %> आर्य गुरुकुल। सर्वाधिकार सुरक्षित।</small>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const href = a.getAttribute('href');
+    if (href && href.length > 1) {
+      const t = document.querySelector(href);
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+    }
+  }));
+</script>
+</body>
+</html>

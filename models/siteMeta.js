@@ -7,7 +7,7 @@ const siteMetaSchema = new mongoose.Schema({
   tenantId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Tenant",
-    required: true,
+    required: true, index: true,
   },
 });
 

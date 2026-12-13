@@ -65,7 +65,7 @@
                 <td><%= event.location %></td>
                 <td>
                   <a href="/editEvent/<%= event._id %>"><button type="button">Edit</button></a>
-                  <form method="DELETE" action="/deleteEvent/<%= event._id %>">
+                  <form method="POST" action="/deleteEvent/<%= event._id %>" onsubmit="return confirm('Delete this event?')">
                     <button type="submit">Delete</button>
                   </form>
                 </td>

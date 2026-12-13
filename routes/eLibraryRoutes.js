@@ -1,55 +1,43 @@
-// const express = require("express");
-// const router  = express.Router();
-// const upload  = require("../config/multer");
-// const ctrl    = require("../controllers/eLibraryController");
+const express = require('express');
+const router = express.Router();
+const upload = require('../config/multer');
+const ctrl = require('../controllers/eLibraryController');
+const pageCtrl = require('../controllers/eLibraryPageController');
+const requireAdmin = require('../middleware/requireAdmin');
+const requireTenant = require('../middleware/requireTenant');
 
-// // ── Public ────────────────────────────────────────────────────────────────────
-// router.get("/elibrary",              ctrl.searchPage);
-// router.get("/elibrary/:id",          ctrl.viewItem);
-// router.get("/elibrary/:id/file",     ctrl.serveFile);
-// router.get("/elibrary/:id/download", ctrl.downloadItem);
+const { eLibraryUpload, importUpload } = upload;
 
-// // ── Admin ─────────────────────────────────────────────────────────────────────
-// router.get("/admin/elibrary",                    ctrl.adminList);
-// router.get("/admin/elibrary/add",                requireAdmin, ctrl.adminAddForm);
-// router.post("/admin/elibrary/add",               requireAdmin, upload.single("file"), ctrl.adminAdd);
-// router.get("/admin/elibrary/edit/:id",           requireAdmin, ctrl.adminEditForm);
-// router.post("/admin/elibrary/edit/:id",          requireAdmin, upload.single("file"), ctrl.adminEdit);
-// router.post("/admin/elibrary/delete/:id",        requireAdmin, ctrl.adminDelete);
+// Public landing page, catalogue and item routes. Keep explicit paths before :id.
+router.get('/elibrary', requireTenant, pageCtrl.publicHome);
+router.get('/elibrary/search', ctrl.searchPage);
+router.get('/elibrary/page/:slug', requireTenant, pageCtrl.publicBySlug);
+router.get('/elibrary/:id/file', ctrl.serveFile);
+router.get('/elibrary/:id/download', ctrl.downloadItem);
+router.get('/elibrary/:id', ctrl.viewItem);
 
-// module.exports = router;
+// Reusable landing-page administration.
+router.get('/admin/elibrary/pages', requireTenant, requireAdmin, pageCtrl.adminList);
+router.get('/admin/elibrary/pages/new', requireTenant, requireAdmin, pageCtrl.adminNew);
+router.get('/admin/elibrary/pages/:id/edit', requireTenant, requireAdmin, pageCtrl.adminEdit);
+router.post('/admin/elibrary/pages', requireTenant, requireAdmin, pageCtrl.adminSave);
+router.post('/admin/elibrary/pages/:id', requireTenant, requireAdmin, pageCtrl.adminSave);
+router.post('/admin/elibrary/pages/:id/duplicate', requireTenant, requireAdmin, pageCtrl.adminDuplicate);
+router.post('/admin/elibrary/pages/:id/delete', requireTenant, requireAdmin, pageCtrl.adminDelete);
 
-
-
-const express = require("express");
-const router  = express.Router();
-const multer  = require("multer");
-const upload  = require("../config/multer");
-const ctrl    = require("../controllers/eLibraryController");
-const requireAdmin = require("../middleware/requireAdmin");
-
-// Separate multer for Excel+ZIP import (temp storage)
-const importUpload = multer({ dest: "temp/" });
-
-// ── Public ────────────────────────────────────────────────────────────────────
-router.get("/elibrary",              ctrl.searchPage);
-router.get("/elibrary/:id",          ctrl.viewItem);
-router.get("/elibrary/:id/file",     ctrl.serveFile);
-router.get("/elibrary/:id/download", ctrl.downloadItem);
-
-// ── Admin ─────────────────────────────────────────────────────────────────────
-router.get("/admin/elibrary",         requireAdmin, ctrl.adminList);
-router.get("/admin/elibrary/import",  requireAdmin, ctrl.adminImportForm);
-router.get("/admin/elibrary/api/all",      requireAdmin, ctrl.adminGetAll);
-router.post("/admin/elibrary/mass-delete", requireAdmin, express.json(), ctrl.adminMassDelete);
-router.post("/admin/elibrary/import", requireAdmin, importUpload.fields([
-  { name: "excel", maxCount: 1 },
-  { name: "zip", maxCount: 1 }
+// Catalogue administration.
+router.get('/admin/elibrary', requireAdmin, ctrl.adminList);
+router.get('/admin/elibrary/import', requireAdmin, ctrl.adminImportForm);
+router.get('/admin/elibrary/api/all', requireAdmin, ctrl.adminGetAll);
+router.post('/admin/elibrary/mass-delete', requireAdmin, express.json(), ctrl.adminMassDelete);
+router.post('/admin/elibrary/import', requireAdmin, importUpload.fields([
+  { name: 'excel', maxCount: 1 },
+  { name: 'zip', maxCount: 1 }
 ]), ctrl.adminImport);
-router.get("/admin/elibrary/add",                requireAdmin, ctrl.adminAddForm);
-router.post("/admin/elibrary/add",               requireAdmin, upload.single("file"), ctrl.adminAdd);
-router.get("/admin/elibrary/edit/:id",           requireAdmin, ctrl.adminEditForm);
-router.post("/admin/elibrary/edit/:id",          requireAdmin, upload.single("file"), ctrl.adminEdit);
-router.post("/admin/elibrary/delete/:id",        requireAdmin, ctrl.adminDelete);
+router.get('/admin/elibrary/add', requireAdmin, ctrl.adminAddForm);
+router.post('/admin/elibrary/add', requireAdmin, eLibraryUpload.single('file'), ctrl.adminAdd);
+router.get('/admin/elibrary/edit/:id', requireAdmin, ctrl.adminEditForm);
+router.post('/admin/elibrary/edit/:id', requireAdmin, eLibraryUpload.single('file'), ctrl.adminEdit);
+router.post('/admin/elibrary/delete/:id', requireAdmin, ctrl.adminDelete);
 
 module.exports = router;

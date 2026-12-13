@@ -23,9 +23,9 @@
 <!-- Type tabs -->
 <div class="type-tabs">
   <div class="type-tabs-inner">
-    <a href="/elibrary" class="type-tab <%= !query.libraryType ? 'active' : '' %>">All</a>
-    <a href="/elibrary?libraryType=spiritual" class="type-tab <%= query.libraryType === 'spiritual' ? 'active' : '' %>">🕉️ Spiritual</a>
-    <a href="/elibrary?libraryType=basic"     class="type-tab <%= query.libraryType === 'basic'     ? 'active' : '' %>">📚 Academic / Basic</a>
+    <a href="/elibrary/search" class="type-tab <%= !query.libraryType ? 'active' : '' %>">All</a>
+    <a href="/elibrary/search?libraryType=spiritual" class="type-tab <%= query.libraryType === 'spiritual' ? 'active' : '' %>">🕉️ Spiritual</a>
+    <a href="/elibrary/search?libraryType=basic"     class="type-tab <%= query.libraryType === 'basic'     ? 'active' : '' %>">📚 Academic / Basic</a>
   </div>
 </div>
 
@@ -34,7 +34,7 @@
 
   <!-- Filter sidebar -->
   <aside class="filter-panel">
-    <form class="filter-form" method="GET" action="/elibrary" id="filterForm">
+    <form class="filter-form" method="GET" action="/elibrary/search" id="filterForm">
 
       <!-- preserve type tab -->
       <% if (query.libraryType) { %>
@@ -43,7 +43,7 @@
 
       <div class="filter-header">
         <h3><i class="fas fa-sliders-h" style="margin-right:.4rem"></i>Advanced Search</h3>
-        <a href="/elibrary<%= query.libraryType ? '?libraryType=' + query.libraryType : '' %>">Clear all</a>
+        <a href="/elibrary/search<%= query.libraryType ? '?libraryType=' + query.libraryType : '' %>">Clear all</a>
       </div>
 
       <!-- Core filters (always visible) -->
@@ -355,7 +355,7 @@
 
       <div class="filter-footer">
         <button type="submit" class="btn-search"><i class="fas fa-search" style="margin-right:.4rem"></i>Search</button>
-        <a href="/elibrary<%= query.libraryType ? '?libraryType=' + query.libraryType : '' %>" class="btn-reset">Reset</a>
+        <a href="/elibrary/search<%= query.libraryType ? '?libraryType=' + query.libraryType : '' %>" class="btn-reset">Reset</a>
       </div>
 
     </form>
@@ -388,7 +388,7 @@
               const rest = Object.fromEntries(Object.entries(query).filter(([ek]) => ek !== k));
               const restStr = new URLSearchParams(rest).toString();
             %>
-            <a href="/elibrary<%= restStr ? '?' + restStr : '' %>">✕</a>
+            <a href="/elibrary/search<%= restStr ? '?' + restStr : '' %>">✕</a>
           </span>
         <% }) %>
       </div>
@@ -399,7 +399,7 @@
         <p class="results-count">
           <strong><%= total %></strong> result<%= total !== 1 ? 's' : '' %> found
         </p>
-        <form method="GET" action="/elibrary" id="sortForm">
+        <form method="GET" action="/elibrary/search" id="sortForm">
           <% Object.entries(query).forEach(([k,v]) => { %>
             <% if (k !== 'sort' && k !== 'page') { %>
               <input type="hidden" name="<%= k %>" value="<%= v %>">
@@ -430,7 +430,7 @@
         <div class="empty-state">
           <div class="icon"><i class="fas fa-search"></i></div>
           <h3>No results found</h3>
-          <p>Try adjusting your filters or <a href="/elibrary" style="color:var(--saffron)">clear all</a>.</p>
+          <p>Try adjusting your filters or <a href="/elibrary/search" style="color:var(--saffron)">clear all</a>.</p>
         </div>
 
       <% } else { %>
