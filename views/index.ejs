@@ -123,37 +123,33 @@
 </div>
 
   
-
-      <!-- HERO -->
-      <section id="home" class="hero">
-        <div class="hero-inner">
-          <div>
-             <div class="hero-eyebrow">
-  <%= titles.heroEyebrow %>
-</div>
-            <div class="hero-title-main"> <%= titles.title %> </div>
-            <div class="hero-subtitle"><%= titles.subTitle %> </div>
-        
-            <div class="hero-url">
-              
-              <a href= <%= titles.heroUrl %>  target="_blank" rel="noopener noreferrer" > <%= titles.heroUrlText %></a>
-  
-</div>
-
-          </div>
-
-          <div class="hero-right">
-            <div class="hero-card">
-              <div class="hero-card-inner">
-                <div class="hex"> 
-                         <img src="<%= titles.heroImage %>" alt="SBU" class = "title-img">
-
-                </div>
-              </div>
-            </div>
-          </div>
+<!-- HERO -->
+<section
+  id="home"
+  class="hero"
+  <% if (titles && titles.heroImage) { %>
+    style="background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0.25) 100%), url('<%= titles.heroImage %>'); background-size: cover; background-position: center; background-repeat: no-repeat;"
+  <% } %>
+>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <% if (titles.heroEyebrow) { %>
+        <div class="hero-eyebrow"><%= titles.heroEyebrow %></div>
+      <% } %>
+      <h1 class="hero-title-main"><%= titles.title %></h1>
+      <% if (titles.subTitle) { %>
+        <p class="hero-subtitle"><%= titles.subTitle %></p>
+      <% } %>
+      <% if (titles.heroUrlText) { %>
+        <div class="hero-url">
+          <a href="<%= titles.heroUrl || '#' %>" target="_blank" rel="noopener noreferrer">
+            <%= titles.heroUrlText %>
+          </a>
         </div>
-      </section>
+      <% } %>
+    </div>
+  </div>
+</section>
 
       <!-- UPCOMING EVENTS -->
     <section id="events" class="section section-gray">
