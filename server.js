@@ -67,8 +67,8 @@ app.set("views", path.join(__dirname, "views"));
 
 // ── Security headers & body parsing ──────────────────────────────────────────
 app.use(securityHeaders);
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+app.use(express.json({ limit: "6mb" }));
+app.use(express.urlencoded({ extended: true, limit: "6mb" }));
 app.use(express.static("public"));
 
 // ── Sessions ──────────────────────────────────────────────────────────────────
@@ -262,7 +262,7 @@ app.post("/updateLogo", requireTenant, requireAdmin, upload.single("image"), asy
   }
 });
 
-app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 5), async (req, res, next) => {
+app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 20), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
     const { label, heading, description } = req.body;
@@ -335,7 +335,7 @@ app.post("/updateVideo", requireTenant, requireAdmin, async (req, res, next) => 
   }
 });
 
-app.post("/updateAbout", requireTenant, requireAdmin, upload.array("images", 10), async (req, res, next) => {
+app.post("/updateAbout", requireTenant, requireAdmin, upload.array("images", 20), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
     const { title, description } = req.body;
