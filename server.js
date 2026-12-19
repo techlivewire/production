@@ -41,6 +41,7 @@ const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 const eLibraryRoutes = require("./routes/eLibraryRoutes");
+const gurukulRoutes = require("./routes/gurukulRoutes");
 const authRoutes = require("./routes/authRoutes");
 const submissionRoutes = require("./routes/submissionRoutes");
 
@@ -67,8 +68,8 @@ app.set("views", path.join(__dirname, "views"));
 
 // ── Security headers & body parsing ──────────────────────────────────────────
 app.use(securityHeaders);
-app.use(express.json({ limit: "6mb" }));
-app.use(express.urlencoded({ extended: true, limit: "6mb" }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(express.static("public"));
 
 // ── Sessions ──────────────────────────────────────────────────────────────────
@@ -107,6 +108,7 @@ app.get("/health", (req, res) => res.status(200).send("OK"));
 
 // ── Mount routes ──────────────────────────────────────────────────────────────
 app.use("/", require("./routes/siteRoutes"));
+app.use(gurukulRoutes);
 app.use(require("./routes/eventRoutes"));
 app.use(eLibraryRoutes);
 app.use(authRoutes);
@@ -256,13 +258,13 @@ app.post("/updateLogo", requireTenant, requireAdmin, upload.single("image"), asy
     }
 
     await logoRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
-    res.redirect("/");
+    res.redirect("/elibrary");
   } catch (err) {
     next(err);
   }
 });
 
-app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 20), async (req, res, next) => {
+app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 5), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
     const { label, heading, description } = req.body;
@@ -273,7 +275,7 @@ app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 2
     }
 
     await colCardRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
-    res.redirect("/");
+    res.redirect("/elibrary");
   } catch (err) {
     next(err);
   }
@@ -292,7 +294,7 @@ app.post("/updateColor", requireTenant, requireAdmin, async (req, res, next) => 
       { upsert: true, new: true }
     );
 
-    res.redirect("/");
+    res.redirect("/elibrary");
   } catch (err) {
     next(err);
   }
@@ -309,7 +311,7 @@ app.post("/updateTitle", requireTenant, requireAdmin, upload.single("image"), as
     }
 
     await titleRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
-    res.redirect("/");
+    res.redirect("/elibrary");
   } catch (err) {
     next(err);
   }
@@ -329,13 +331,13 @@ app.post("/updateVideo", requireTenant, requireAdmin, async (req, res, next) => 
       { upsert: true, new: true }
     );
 
-    res.redirect("/");
+    res.redirect("/elibrary");
   } catch (err) {
     next(err);
   }
 });
 
-app.post("/updateAbout", requireTenant, requireAdmin, upload.array("images", 20), async (req, res, next) => {
+app.post("/updateAbout", requireTenant, requireAdmin, upload.array("images", 10), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
     const { title, description } = req.body;
@@ -346,7 +348,7 @@ app.post("/updateAbout", requireTenant, requireAdmin, upload.array("images", 20)
     }
 
     await aboutRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
-    res.redirect("/");
+    res.redirect("/elibrary");
   } catch (err) {
     next(err);
   }

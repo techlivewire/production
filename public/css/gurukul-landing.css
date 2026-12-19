@@ -1,0 +1,871 @@
+:root {
+  --maroon: #9b1d20;
+  --maroon-dark: #7a1417;
+  --brown: #8a450a;
+  --ochre: #9c6a15;
+  --cream: #f7f3ee;
+  --soft-bg: #faf8f6;
+  --ink: #222222;
+  --muted: #4b4b4b;
+  --line: #e7dfd8;
+  --white: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Noto Sans Devanagari', 'DM Sans', sans-serif;
+  color: var(--ink);
+  background: var(--white);
+  line-height: 1.65;
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+/* ── Top Navbar ─────────────────────────────────────────────────────────────── */
+.gk-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.gk-nav-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gk-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  font-weight: 800;
+  color: var(--maroon);
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.gk-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--maroon);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.gk-links {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gk-links a {
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2f2f2f;
+  transition: color 0.15s ease;
+}
+
+.gk-links a:hover {
+  color: var(--maroon);
+}
+
+.gk-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d8cfc7;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--cream);
+  padding: 2px;
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  padding: 0.32rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #4b4b4b;
+  cursor: pointer;
+  border-radius: 999px;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lang-btn.active {
+  background: var(--maroon);
+  color: #ffffff;
+}
+
+.gk-donate-btn {
+  border: 0;
+  background: var(--maroon);
+  color: #ffffff;
+  padding: 0.52rem 1.05rem;
+  border-radius: 4px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  text-decoration: none;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+
+.gk-donate-btn:hover {
+  background: var(--maroon-dark);
+}
+
+.gk-menu-btn {
+  display: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--maroon);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+/* ── 1. Hero Section (Matches PDF Top Bookshelf Banner) ─────────────────────── */
+.gk-hero {
+  position: relative;
+  min-height: clamp(440px, 68vh, 620px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5rem 1.5rem;
+  background-color: #241712;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #ffffff;
+}
+
+.gk-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 13, 9, 0.56) 0%,
+    rgba(22, 13, 9, 0.48) 55%,
+    rgba(22, 13, 9, 0.62) 100%
+  );
+  z-index: 0;
+}
+
+.gk-hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+}
+
+.gk-hero-eyebrow {
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  margin: 0 0 1rem;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.gk-hero-title {
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 2rem;
+  color: #ffffff;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
+}
+
+.gk-hero-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.gk-btn-primary {
+  display: inline-block;
+  background: var(--maroon);
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0.85rem 2.2rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.gk-btn-primary:hover {
+  background: var(--maroon-dark);
+  transform: translateY(-1px);
+}
+
+/* ── Container Helper ───────────────────────────────────────────────────────── */
+.gk-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ── 2. Parichay / Introduction (Split with Circular Photo) ─────────────────── */
+.gk-parichay {
+  background: var(--soft-bg);
+  padding: 4.5rem 0;
+  overflow: hidden;
+}
+
+.gk-parichay-grid {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 3.25rem;
+  align-items: center;
+  padding-right: 2rem;
+}
+
+.gk-parichay-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 50% 50% 0 / 0 48% 48% 0;
+  aspect-ratio: 1 / 0.96;
+  background: #e9e2da;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.gk-parichay-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.gk-parichay-copy {
+  padding: 1rem 0;
+}
+
+.gk-section-kicker {
+  color: var(--maroon);
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 800;
+  margin: 0 0 0.2rem;
+  line-height: 1.3;
+}
+
+.gk-section-title {
+  color: var(--maroon);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 800;
+  margin: 0 0 1.4rem;
+  line-height: 1.3;
+}
+
+.gk-parichay-text {
+  font-size: 0.98rem;
+  line-height: 1.85;
+  color: #2b2b2b;
+  margin: 0 0 1.8rem;
+  text-align: justify;
+}
+
+.gk-underlined-link {
+  display: inline-block;
+  color: var(--maroon);
+  font-weight: 700;
+  font-size: 0.96rem;
+  text-decoration: none;
+  border-bottom: 2px solid var(--maroon);
+  padding-bottom: 2px;
+  transition: opacity 0.15s ease;
+}
+
+.gk-underlined-link:hover {
+  opacity: 0.78;
+}
+
+/* ── 3. Gurukul Parivar (3 Photo Cards with Maroon Caption Bars) ────────────── */
+.gk-parivar {
+  background: var(--white);
+  padding: 4.5rem 0;
+}
+
+.gk-parivar-subtitle {
+  margin: -0.75rem 0 2.5rem;
+  font-size: 1.02rem;
+  color: #2d2d2d;
+  font-weight: 500;
+}
+
+.gk-parivar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.gk-parivar-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gk-parivar-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+}
+
+.gk-parivar-img {
+  width: 100%;
+  aspect-ratio: 1 / 0.95;
+  overflow: hidden;
+  background: #ece7e1;
+}
+
+.gk-parivar-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.gk-parivar-caption {
+  background: var(--maroon);
+  color: #ffffff;
+  padding: 0.85rem 1.2rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ── 4. Prashikshan aur Suvidhayein (4x2 Cards Grid) ────────────────────────── */
+.gk-facilities {
+  background: var(--soft-bg);
+  padding: 4.5rem 0 5rem;
+}
+
+.gk-facilities-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.gk-facility-card {
+  background: var(--white);
+  border: 1px solid #ece6e0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gk-facility-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+.gk-facility-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #e6f0f8;
+}
+
+.gk-facility-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gk-facility-body {
+  padding: 1.25rem 1.15rem 1.45rem;
+  flex: 1;
+}
+
+.gk-facility-body h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ochre);
+  line-height: 1.4;
+}
+
+.gk-facility-body p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: #333333;
+}
+
+/* ── 5. Drishti aur Lakshya (Terracotta Brown Band + 4 White Cards) ─────────── */
+.gk-vision {
+  background: var(--brown);
+  color: #ffffff;
+  padding: 4.75rem 0 5.25rem;
+  text-align: center;
+}
+
+.gk-vision h2 {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.gk-vision-subtitle {
+  margin: 0 0 2.6rem;
+  font-size: 1.08rem;
+  color: rgba(255, 255, 255, 0.94);
+  font-weight: 500;
+}
+
+.gk-vision-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  text-align: left;
+}
+
+.gk-vision-card {
+  background: var(--white);
+  color: #222222;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.gk-vision-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #e6f0f8;
+}
+
+.gk-vision-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gk-vision-body {
+  padding: 1.25rem 1.2rem 1.5rem;
+  font-size: 0.93rem;
+  line-height: 1.75;
+  color: #262626;
+  font-weight: 500;
+}
+
+/* ── 6. Key Objectives (Split Photo + Numbered List) ────────────────────────── */
+.gk-objectives {
+  background: #f5f4f2;
+  padding: 0;
+}
+
+.gk-objectives-grid {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.gk-objectives-media {
+  min-height: 440px;
+  background: #e4ddd5;
+}
+
+.gk-objectives-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gk-objectives-copy {
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.75rem, 4vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.gk-objectives-copy h2 {
+  color: var(--maroon);
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.38;
+  margin: 0 0 1.5rem;
+}
+
+.gk-objectives-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.gk-objectives-list li {
+  font-size: 1.02rem;
+  color: #262626;
+  line-height: 1.65;
+  font-weight: 500;
+}
+
+/* ── 7. Donate / Dan Kare Bank Details Section ──────────────────────────────── */
+.gk-donate-section {
+  background: var(--white);
+  padding: 4.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.gk-donate-box {
+  background: var(--cream);
+  border: 1px solid #e5d8cc;
+  border-radius: 12px;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.gk-donate-details h2 {
+  color: var(--maroon);
+  font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  margin: 0 0 0.65rem;
+}
+
+.gk-donate-sub {
+  color: var(--muted);
+  margin: 0 0 1.5rem;
+  font-size: 0.96rem;
+}
+
+.gk-bank-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.gk-bank-row {
+  background: var(--white);
+  border: 1px solid #e7dfd8;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gk-bank-row small {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--maroon);
+  font-weight: 700;
+}
+
+.gk-bank-row strong {
+  font-size: 1.02rem;
+  color: #111111;
+  word-break: break-all;
+}
+
+.gk-copy-btn {
+  border: 1px solid #d5c7bb;
+  background: var(--cream);
+  color: var(--maroon);
+  border-radius: 6px;
+  padding: 0.38rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.gk-copy-btn:hover {
+  background: var(--maroon);
+  color: #ffffff;
+  border-color: var(--maroon);
+}
+
+.gk-donate-note {
+  font-size: 0.86rem;
+  color: #555555;
+  margin: 0;
+}
+
+.gk-qr-card {
+  background: var(--white);
+  border: 1px solid #e5d8cc;
+  border-radius: 10px;
+  padding: 1.25rem;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.gk-qr-card img {
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+/* ── 8. Footer Bookshelf Banner + Contact Information ───────────────────────── */
+.gk-footer-banner {
+  width: 100%;
+  height: clamp(190px, 26vw, 310px);
+  overflow: hidden;
+  background: #2b1f18;
+}
+
+.gk-footer-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.gk-footer {
+  background: var(--cream);
+  padding: 3.25rem 0 2.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.gk-contact-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1.2fr 1.2fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.gk-contact-title {
+  color: var(--maroon);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 0.55rem;
+}
+
+.gk-contact-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #333333;
+}
+
+.gk-contact-item h4 {
+  margin: 0 0 0.35rem;
+  color: var(--maroon);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.gk-contact-item p,
+.gk-contact-item a {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #2b2b2b;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.gk-contact-item a:hover {
+  color: var(--maroon);
+  text-decoration: underline;
+}
+
+.gk-footer-bottom {
+  max-width: 1180px;
+  margin: 2.25rem auto 0;
+  padding: 1.25rem 1.5rem 0;
+  border-top: 1px solid #e4dad0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: #666666;
+}
+
+.gk-footer-bottom a {
+  color: var(--maroon);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* ── Donate Modal ───────────────────────────────────────────────────────────── */
+.gk-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  z-index: 999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.gk-modal-backdrop.open {
+  display: flex;
+}
+
+.gk-modal {
+  background: var(--white);
+  border-radius: 12px;
+  max-width: 780px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.75rem;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.gk-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  border: 0;
+  background: var(--cream);
+  color: var(--maroon);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .gk-facilities-grid,
+  .gk-vision-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gk-contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .gk-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem 1.5rem 1.25rem;
+    gap: 0.9rem;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .gk-nav.menu-open .gk-links {
+    display: flex;
+  }
+
+  .gk-menu-btn {
+    display: inline-flex;
+  }
+
+  .gk-parichay-grid,
+  .gk-objectives-grid,
+  .gk-donate-box {
+    grid-template-columns: 1fr;
+    padding-right: 0;
+  }
+
+  .gk-parichay-media {
+    border-radius: 12px;
+    margin: 0 1.25rem;
+    aspect-ratio: 16 / 10;
+  }
+
+  .gk-parichay-copy {
+    padding: 0 1.25rem;
+  }
+
+  .gk-parivar-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .gk-facilities-grid,
+  .gk-vision-grid,
+  .gk-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gk-nav-inner {
+    padding: 0.65rem 1rem;
+  }
+
+  .gk-brand span:last-child {
+    font-size: 0.92rem;
+  }
+
+  .gk-donate-btn {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.78rem;
+  }
+}

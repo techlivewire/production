@@ -1,85 +1,19 @@
-.page-admin-main {
-  max-width: 1250px;
-}
-.page-admin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin: 10px 0 28px;
-}
-.page-admin-header h1 {
-  font-size: 30px;
-  margin: 0 0 7px;
-}
-.page-admin-header p,
-.panel-title-row p {
-  color: #7a837c;
-  margin: 0;
-  font-size: 13px;
-}
-.page-admin-header .eyebrow {
-  color: #a77c34;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-}
-.page-admin-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 18px;
-}
-.page-card,
-.editor-panel,
-.empty-state {
-  background: #fff;
-  border: 1px solid #e8eae5;
-  border-radius: 12px;
-  padding: 22px;
-  box-shadow: 0 5px 20px #1d30210a;
-}
-.page-card-top {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.status,
-.home-tag {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 6px 9px;
-  border-radius: 20px;
-}
-.status.published {
-  background: #e7f5eb;
-  color: #277446;
-}
-.status.draft {
-  background: #fff2dc;
-  color: #93631b;
-}
-.home-tag {
-  background: #e9eef8;
-  color: #405c91;
-}
-.page-card h2 {
-  font-size: 19px;
-  margin: 17px 0 7px;
-}
-.slug,
-.updated {
-  font-size: 12px;
-  color: #778079;
-  overflow-wrap: anywhere;
-}
-.page-card-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 20px;
-}
-.page-card-actions form {
-  margin: 0;
-}
+.page-admin-main{max-width:1250px}
+.page-admin-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:10px 0 28px}
+.page-admin-header h1{font-size:30px;margin:0 0 7px}
+.page-admin-header p,.panel-title-row p{color:#7a837c;margin:0;font-size:13px}
+.page-admin-header .eyebrow{color:#a77c34;font-size:10px;letter-spacing:1.5px}
+.page-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.page-card,.editor-panel,.empty-state{background:#fff;border:1px solid #e8eae5;border-radius:12px;padding:22px;box-shadow:0 5px 20px #1d30210a}
+.page-card-top{display:flex;gap:8px;align-items:center}
+.status,.home-tag{font-size:10px;font-weight:700;padding:6px 9px;border-radius:20px}
+.status.published{background:#e7f5eb;color:#277446}
+.status.draft{background:#fff2dc;color:#93631b}
+.home-tag{background:#e9eef8;color:#405c91}
+.page-card h2{font-size:19px;margin:17px 0 7px}
+.slug,.updated{font-size:12px;color:#778079;overflow-wrap:anywhere}
+.page-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.page-card-actions form{margin:0}
 
 /* High-specificity overrides to beat style.css .app button and .app input */
 .app .page-admin-main .primary-btn,
@@ -87,327 +21,110 @@
 .app .page-admin-main .danger-btn,
 .app .page-admin-main button.primary-btn,
 .app .page-admin-main button.secondary-btn,
-.app .page-admin-main button.danger-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 7px;
-  padding: 11px 15px;
-  margin-top: 0;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
+.app .page-admin-main button.danger-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  border:0;border-radius:7px;padding:11px 15px;margin-top:0;
+  font-size:12px;font-weight:700;text-decoration:none;cursor:pointer
 }
 .app .page-admin-main .primary-btn,
-.app .page-admin-main button.primary-btn {
-  background: #174b3b;
-  color: #fff;
-}
+.app .page-admin-main button.primary-btn{background:#174b3b;color:#fff}
 .app .page-admin-main .primary-btn:hover,
-.app .page-admin-main button.primary-btn:hover {
-  background: #1f5f4b;
-}
+.app .page-admin-main button.primary-btn:hover{background:#1f5f4b}
 .app .page-admin-main .secondary-btn,
-.app .page-admin-main button.secondary-btn {
-  background: #edf1ed;
-  color: #294b3d;
-}
+.app .page-admin-main button.secondary-btn{background:#edf1ed;color:#294b3d}
 .app .page-admin-main .secondary-btn:hover,
-.app .page-admin-main button.secondary-btn:hover {
-  background: #dfe6df;
-}
+.app .page-admin-main button.secondary-btn:hover{background:#dfe6df}
 .app .page-admin-main .danger-btn,
-.app .page-admin-main button.danger-btn {
-  background: #fff0ef;
-  color: #ad3931;
-}
+.app .page-admin-main button.danger-btn{background:#fff0ef;color:#ad3931}
 .app .page-admin-main .danger-btn:hover,
-.app .page-admin-main button.danger-btn:hover {
-  background: #fde0de;
-}
+.app .page-admin-main button.danger-btn:hover{background:#fde0de}
 .app .page-admin-main .small,
-.app .page-admin-main button.small {
-  padding: 8px 11px;
-  font-size: 11px;
-}
+.app .page-admin-main button.small{padding:8px 11px;font-size:11px}
 
-.empty-state {
-  grid-column: 1/-1;
-  text-align: center;
-  padding: 55px 20px;
-}
-.empty-state p {
-  color: #778079;
-}
-.back-link {
-  margin-top: 25px;
-}
-.back-link a {
-  color: #315c48;
-  font-size: 13px;
-}
-.page-editor-form {
-  display: grid;
-  gap: 18px;
-}
-.editor-panel h2 {
-  font-size: 18px;
-  margin: 0 0 20px;
-}
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 17px;
-}
-.form-grid label {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #39443c;
-}
-.form-grid label.full {
-  grid-column: 1/-1;
-}
+.empty-state{grid-column:1/-1;text-align:center;padding:55px 20px}
+.empty-state p{color:#778079}
+.back-link{margin-top:25px}
+.back-link a{color:#315c48;font-size:13px}
+.page-editor-form{display:grid;gap:18px}
+.editor-panel h2{font-size:18px;margin:0 0 20px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.form-grid label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700;color:#39443c}
+.form-grid label.full{grid-column:1/-1}
 .app .page-admin-main .form-grid input,
 .app .page-admin-main .form-grid textarea,
 .app .page-admin-main .form-grid select,
-.app .page-admin-main #sectionsEditor {
-  width: 100%;
-  border: 1px solid #dfe4dd;
-  border-radius: 7px;
-  padding: 11px 12px;
-  font: inherit;
-  font-size: 13px;
-  color: #26342a;
-  background: #fff;
-  outline: none;
+.app .page-admin-main #sectionsEditor{
+  width:100%;border:1px solid #dfe4dd;border-radius:7px;padding:11px 12px;
+  font:inherit;font-size:13px;color:#26342a;background:#fff;outline:none
 }
 .app .page-admin-main .form-grid input:focus,
 .app .page-admin-main .form-grid textarea:focus,
 .app .page-admin-main .form-grid select:focus,
-.app .page-admin-main #sectionsEditor:focus {
-  border-color: #54866d;
-  box-shadow: 0 0 0 3px #54866d1a;
-}
-.form-grid small,
-.editor-panel > small {
-  font-size: 10px;
-  color: #858d86;
-  font-weight: 400;
-}
-.form-grid .check-label {
-  flex-direction: row;
-  align-items: center;
-}
+.app .page-admin-main #sectionsEditor:focus{border-color:#54866d;box-shadow:0 0 0 3px #54866d1a}
+.form-grid small,.editor-panel>small{font-size:10px;color:#858d86;font-weight:400}
+.form-grid .check-label{flex-direction:row;align-items:center}
 .app .page-admin-main .check-label input[type="checkbox"],
-.app .page-admin-main .builder-visible input[type="checkbox"] {
-  width: auto;
-  margin: 0;
-  accent-color: #174b3b;
-}
+.app .page-admin-main .builder-visible input[type="checkbox"]{width:auto;margin:0;accent-color:#174b3b}
 
-.panel-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 15px;
-  margin-bottom: 17px;
-}
-.panel-title-row h2 {
-  margin-bottom: 5px;
-}
-.app .page-admin-main #sectionsEditor {
-  font:
-    12px/1.65 ui-monospace,
-    SFMono-Regular,
-    Consolas,
-    monospace;
-  resize: vertical;
-  min-height: 300px;
-  background: #fbfcfa;
-}
-.editor-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding-bottom: 35px;
-}
-.form-error {
-  background: #fff0ef;
-  border: 1px solid #f1c7c3;
-  color: #a62e27;
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  margin-bottom: 15px;
-}
+.panel-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:17px}
+.panel-title-row h2{margin-bottom:5px}
+.app .page-admin-main #sectionsEditor{font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical;min-height:300px;background:#fbfcfa}
+.editor-actions{display:flex;justify-content:flex-end;gap:10px;padding-bottom:35px}
+.form-error{background:#fff0ef;border:1px solid #f1c7c3;color:#a62e27;padding:12px;border-radius:8px;font-size:12px;margin-bottom:15px}
 
-.panel-tools {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.section-builder {
-  display: grid;
-  gap: 14px;
-}
-.builder-section {
-  border: 1px solid #e2e8e1;
-  border-radius: 10px;
-  padding: 16px;
-  background: #fbfcfa;
-}
-.builder-section-head,
-.builder-card-head,
-.builder-card-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.builder-section-head strong,
-.builder-card-head strong {
-  font-size: 13px;
-  color: #294b3d;
-}
-.builder-card-bar span {
-  font-size: 11px;
-  font-weight: 700;
-  color: #4f5c52;
-}
-.builder-hint {
-  font-size: 11px;
-  color: #627065;
-  margin: 0 0 14px;
-  background: #f2f6f2;
-  padding: 8px 10px;
-  border-radius: 6px;
-}
-.builder-actions {
-  display: flex;
-  gap: 5px;
-}
-.builder-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.builder-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #566158;
-}
+.panel-tools{display:flex;gap:8px;flex-wrap:wrap}
+.section-builder{display:grid;gap:14px}
+.builder-section{border:1px solid #e2e8e1;border-radius:10px;padding:16px;background:#fbfcfa}
+.builder-section-head,.builder-card-head,.builder-card-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.builder-section-head strong,.builder-card-head strong{font-size:13px;color:#294b3d}
+.builder-card-bar span{font-size:11px;font-weight:700;color:#4f5c52}
+.builder-hint{font-size:11px;color:#627065;margin:0 0 14px;background:#f2f6f2;padding:8px 10px;border-radius:6px}
+.builder-actions{display:flex;gap:5px}
+.builder-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.builder-field{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#566158}
 .app .page-admin-main .builder-field input,
 .app .page-admin-main .builder-field textarea,
-.app .page-admin-main .builder-field select {
-  width: 100%;
-  border: 1px solid #dfe4dd;
-  border-radius: 6px;
-  padding: 9px 10px;
-  font: inherit;
-  font-size: 13px;
-  background: #fff;
-  color: #26342a;
+.app .page-admin-main .builder-field select{
+  width:100%;border:1px solid #dfe4dd;border-radius:6px;padding:9px 10px;
+  font:inherit;font-size:13px;background:#fff;color:#26342a
 }
-.app .page-admin-main .builder-field textarea {
-  resize: vertical;
-}
-.builder-visible {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: #526056;
-}
-.builder-card-head {
-  margin: 18px 0 10px;
-}
-.builder-card {
-  padding: 13px;
-  margin: 9px 0;
-  border: 1px dashed #cbd7cc;
-  border-radius: 8px;
-  background: #fff;
-}
+.app .page-admin-main .builder-field textarea{resize:vertical}
+.builder-visible{display:flex;align-items:center;gap:8px;font-size:11px;color:#526056}
+.builder-card-head{margin:18px 0 10px}
+.builder-card{padding:13px;margin:9px 0;border:1px dashed #cbd7cc;border-radius:8px;background:#fff}
 
-.advanced-json {
-  margin-top: 18px;
-  border-top: 1px solid #e6e9e4;
-  padding-top: 15px;
-}
-.advanced-json summary {
-  cursor: pointer;
-  color: #45624f;
-  font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 12px;
-}
-.advanced-json textarea {
-  display: block;
-  width: 100%;
-  margin: 12px 0;
-  border: 1px solid #dfe4dd;
-  border-radius: 7px;
-  padding: 12px;
-  font:
-    12px/1.6 ui-monospace,
-    monospace;
-}
-.advanced-json small {
-  display: block;
-  color: #818a82;
-  margin-bottom: 10px;
-}
+.advanced-json{margin-top:18px;border-top:1px solid #e6e9e4;padding-top:15px}
+.advanced-json summary{cursor:pointer;color:#45624f;font-size:12px;font-weight:700;margin-bottom:12px}
+.advanced-json textarea{display:block;width:100%;margin:12px 0;border:1px solid #dfe4dd;border-radius:7px;padding:12px;font:12px/1.6 ui-monospace,monospace}
+.advanced-json small{display:block;color:#818a82;margin-bottom:10px}
 
-@media (max-width: 700px) {
-  .page-admin-header,
-  .panel-title-row {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-  .form-grid label.full {
-    grid-column: auto;
-  }
-  .page-admin-header h1 {
-    font-size: 24px;
-  }
+@media(max-width:700px){
+  .page-admin-header,.panel-title-row{align-items:flex-start;flex-direction:column}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid label.full{grid-column:auto}
+  .page-admin-header h1{font-size:24px}
 }
-@media (max-width: 650px) {
-  .builder-fields {
-    grid-template-columns: 1fr;
-  }
-  .builder-section-head {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .panel-tools {
-    width: 100%;
-  }
+@media(max-width:650px){
+  .builder-fields{grid-template-columns:1fr}
+  .builder-section-head{align-items:flex-start;flex-direction:column}
+  .panel-tools{width:100%}
 }
-
-
-
-/* Force black text on all headings in eLibrary Page Manager & Page Editor */
+/* Reference Admin Panel Theme: green sidebar, light canvas, crisp black headings */
+.app { background: #f6f8f7; color: #111827; }
+.app > .sidebar { background: #144d39; border-right: 1px solid #0f3d2d; }
+.app > .sidebar .brand, .app > .sidebar a { color: #e6f2ec; }
+.app > .sidebar a:hover { background: rgba(255,255,255,0.12); color: #ffffff; }
+.app > .sidebar a.active { background: #ffffff; color: #144d39; font-weight: 700; }
+.app > .main.page-admin-main { background: #f6f8f7; color: #111827; }
 .app .page-admin-main h1,
 .app .page-admin-main h2,
 .app .page-admin-main h3,
+.app .page-admin-main h4,
 .app .page-admin-main .page-admin-header h1,
-.app .page-admin-main .editor-panel h2,
 .app .page-admin-main .page-card h2,
-.app .page-admin-main .empty-state h2,
+.app .page-admin-main .editor-panel h2,
 .app .page-admin-main .builder-section-head strong,
-.app .page-admin-main .builder-card-head strong {
-  color: #000000;
+.app .page-admin-main .builder-card-head strong,
+.app .page-admin-main .builder-card-bar span {
+  color: #000000 !important;
 }
-

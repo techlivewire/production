@@ -8,8 +8,9 @@ const requireTenant = require('../middleware/requireTenant');
 
 const { eLibraryUpload, importUpload } = upload;
 
-// Public landing page, catalogue and item routes. Keep explicit paths before :id.
-router.get('/elibrary', requireTenant, pageCtrl.publicHome);
+// Public catalogue, custom eLibrary pages, and item routes. Keep explicit paths before :id.
+// Note: GET /elibrary is mounted in routes/siteRoutes.js (renders the moved SBU main landing page).
+router.get('/elibrary/home', requireTenant, pageCtrl.publicHome);
 router.get('/elibrary/search', ctrl.searchPage);
 router.get('/elibrary/page/:slug', requireTenant, pageCtrl.publicBySlug);
 router.get('/elibrary/:id/file', ctrl.serveFile);

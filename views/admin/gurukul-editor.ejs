@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gurukul Home &amp; Donate Manager | Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive-overrides.css">
+  <link rel="stylesheet" href="/css/elibrary-pages-admin.css">
+  <style>
+    .app { background: #f6f8f7; color: #111827; }
+    .app .sidebar { background: #144d39; color: #ffffff; }
+    .app .sidebar h2 { color: #ffffff; }
+    .app .sidebar nav a { color: #e2f1ea; }
+    .app .sidebar nav a:hover, .app .sidebar nav a.active { background: #ffffff; color: #144d39; font-weight: 700; }
+    .app .page-admin-main h1,
+    .app .page-admin-main h2,
+    .app .page-admin-main h3,
+    .app .page-admin-main strong { color: #000000; }
+    .save-banner { background: #e7f6ec; border: 1px solid #a7dfba; color: #12582c; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 18px; }
+    .img-preview { width: 100%; max-width: 240px; height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid #dfe4dd; margin-top: 6px; background: #f4f6f4; }
+    .qr-preview { width: 140px; height: 155px; object-fit: contain; border-radius: 8px; border: 1px solid #dfe4dd; margin-top: 6px; background: #fff; padding: 4px; }
+    .card-upload-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .card-upload-row input[type="text"] { flex: 1; min-width: 180px; }
+    .upload-status { font-size: 11px; color: #174b3b; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h2>Admin Dashboard</h2>
+      <%- include('../partials/admin-nav') %>
+    </aside>
+
+    <main class="main page-admin-main">
+      <header class="page-admin-header">
+        <div>
+          <span class="eyebrow">MAIN LANDING PAGE</span>
+          <h1>Gurukul Home &amp; Donate Manager</h1>
+          <p>Edit every section of the main landing page (/) in Hindi &amp; English, upload images, and manage "दान करें" (Donate) bank details &amp; QR code.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="secondary-btn" href="/" target="_blank" rel="noopener">View Live Page ↗</a>
+        </div>
+      </header>
+
+      <% if (saved) { %>
+        <div class="save-banner" role="status">Changes saved successfully and published to the main landing page (/).</div>
+      <% } %>
+      <% if (error) { %>
+        <div class="form-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form class="page-editor-form" method="POST" action="/admin/gurukul" enctype="multipart/form-data" id="gurukulForm">
+
+        <!-- 1. HERO -->
+        <section class="editor-panel">
+          <h2>1. Hero Section</h2>
+          <div class="form-grid">
+            <label>Eyebrow (Hindi)
+              <input name="heroEyebrowHi" value="<%= gurukul.hero?.eyebrowHi || '' %>">
+            </label>
+            <label>Eyebrow (English)
+              <input name="heroEyebrowEn" value="<%= gurukul.hero?.eyebrowEn || '' %>">
+            </label>
+            <label>Main Heading (Hindi)
+              <input name="heroTitleHi" required value="<%= gurukul.hero?.titleHi || '' %>">
+            </label>
+            <label>Main Heading (English)
+              <input name="heroTitleEn" value="<%= gurukul.hero?.titleEn || '' %>">
+            </label>
+            <label>Button Text (Hindi)
+              <input name="heroButtonTextHi" value="<%= gurukul.hero?.buttonTextHi || '' %>">
+            </label>
+            <label>Button Text (English)
+              <input name="heroButtonTextEn" value="<%= gurukul.hero?.buttonTextEn || '' %>">
+            </label>
+            <label>Button Link URL
+              <input name="heroButtonUrl" value="<%= gurukul.hero?.buttonUrl || '#parichay' %>">
+            </label>
+            <label>Hero Background Image URL
+              <input name="heroImage" value="<%= gurukul.hero?.image || '' %>">
+            </label>
+            <label class="full">Upload New Hero Image (optional)
+              <input type="file" name="heroImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              <% if (gurukul.hero?.image) { %><img src="<%= gurukul.hero.image %>" alt="Hero preview" class="img-preview"><% } %>
+            </label>
+          </div>
+        </section>
+
+        <!-- 2. PARICHAY -->
+        <section class="editor-panel">
+          <h2>2. परिचय (Introduction / About)</h2>
+          <div class="form-grid">
+            <label>Kicker (Hindi)
+              <input name="parichayEyebrowHi" value="<%= gurukul.parichay?.eyebrowHi || '' %>">
+            </label>
+            <label>Kicker (English)
+              <input name="parichayEyebrowEn" value="<%= gurukul.parichay?.eyebrowEn || '' %>">
+            </label>
+            <label>Heading (Hindi)
+              <input name="parichayHeadingHi" value="<%= gurukul.parichay?.headingHi || '' %>">
+            </label>
+            <label>Heading (English)
+              <input name="parichayHeadingEn" value="<%= gurukul.parichay?.headingEn || '' %>">
+            </label>
+            <label class="full">Description (Hindi)
+              <textarea name="parichayBodyHi" rows="5"><%= gurukul.parichay?.bodyHi || '' %></textarea>
+            </label>
+            <label class="full">Description (English)
+              <textarea name="parichayBodyEn" rows="5"><%= gurukul.parichay?.bodyEn || '' %></textarea>
+            </label>
+            <label>Link Text (Hindi)
+              <input name="parichayLinkTextHi" value="<%= gurukul.parichay?.linkTextHi || '' %>">
+            </label>
+            <label>Link Text (English)
+              <input name="parichayLinkTextEn" value="<%= gurukul.parichay?.linkTextEn || '' %>">
+            </label>
+            <label>Link URL
+              <input name="parichayLinkUrl" value="<%= gurukul.parichay?.linkUrl || '#parivar' %>">
+            </label>
+            <label>Photo URL
+              <input name="parichayImage" value="<%= gurukul.parichay?.image || '' %>">
+            </label>
+            <label class="full">Upload New Parichay Photo (optional)
+              <input type="file" name="parichayImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              <% if (gurukul.parichay?.image) { %><img src="<%= gurukul.parichay.image %>" alt="Parichay preview" class="img-preview"><% } %>
+            </label>
+          </div>
+        </section>
+
+        <!-- 3. GURUKUL PARIVAR -->
+        <section class="editor-panel">
+          <div class="panel-title-row">
+            <div>
+              <h2>3. गुरुकुल परिवार (Gurukul Family Cards)</h2>
+              <p>Manage विद्यार्थी, अध्यापक, ब्रह्मचर्य or add more cards.</p>
+            </div>
+            <button type="button" class="secondary-btn" id="addFamilyCard">＋ Add Family Card</button>
+          </div>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <label>Section Heading (Hindi)
+              <input name="parivarHeadingHi" value="<%= gurukul.parivar?.headingHi || '' %>">
+            </label>
+            <label>Section Heading (English)
+              <input name="parivarHeadingEn" value="<%= gurukul.parivar?.headingEn || '' %>">
+            </label>
+            <label>Subtitle (Hindi)
+              <input name="parivarSubtitleHi" value="<%= gurukul.parivar?.subtitleHi || '' %>">
+            </label>
+            <label>Subtitle (English)
+              <input name="parivarSubtitleEn" value="<%= gurukul.parivar?.subtitleEn || '' %>">
+            </label>
+          </div>
+          <div id="familyBuilder" class="section-builder"></div>
+          <input type="hidden" name="familyCardsJson" id="familyCardsJson">
+        </section>
+
+        <!-- 4. FACILITIES -->
+        <section class="editor-panel">
+          <div class="panel-title-row">
+            <div>
+              <h2>4. प्रशिक्षण और सुविधाएं (Training &amp; Facilities Cards)</h2>
+              <p>Manage the 8 facility cards (or add/reorder cards) with Hindi/English text and images.</p>
+            </div>
+            <button type="button" class="secondary-btn" id="addFacilityCard">＋ Add Facility Card</button>
+          </div>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <label>Section Heading (Hindi)
+              <input name="facilitiesHeadingHi" value="<%= gurukul.facilities?.headingHi || '' %>">
+            </label>
+            <label>Section Heading (English)
+              <input name="facilitiesHeadingEn" value="<%= gurukul.facilities?.headingEn || '' %>">
+            </label>
+          </div>
+          <div id="facilityBuilder" class="section-builder"></div>
+          <input type="hidden" name="facilityCardsJson" id="facilityCardsJson">
+        </section>
+
+        <!-- 5. VISION & GOALS -->
+        <section class="editor-panel">
+          <div class="panel-title-row">
+            <div>
+              <h2>5. दृष्टि और लक्ष्य (Vision &amp; Mission Cards)</h2>
+              <p>Displayed on the brown terracotta band.</p>
+            </div>
+            <button type="button" class="secondary-btn" id="addVisionCard">＋ Add Vision Card</button>
+          </div>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <label>Section Heading (Hindi)
+              <input name="visionHeadingHi" value="<%= gurukul.vision?.headingHi || '' %>">
+            </label>
+            <label>Section Heading (English)
+              <input name="visionHeadingEn" value="<%= gurukul.vision?.headingEn || '' %>">
+            </label>
+            <label>Subtitle (Hindi)
+              <input name="visionSubtitleHi" value="<%= gurukul.vision?.subtitleHi || '' %>">
+            </label>
+            <label>Subtitle (English)
+              <input name="visionSubtitleEn" value="<%= gurukul.vision?.subtitleEn || '' %>">
+            </label>
+          </div>
+          <div id="visionBuilder" class="section-builder"></div>
+          <input type="hidden" name="visionCardsJson" id="visionCardsJson">
+        </section>
+
+        <!-- 6. KEY OBJECTIVES -->
+        <section class="editor-panel">
+          <div class="panel-title-row">
+            <div>
+              <h2>6. गुरुकुल शिक्षा प्रणाली के मुख्य उद्देश्य (Key Objectives)</h2>
+              <p>Numbered objectives list paired with the dining/student photo.</p>
+            </div>
+            <button type="button" class="secondary-btn" id="addObjectiveItem">＋ Add Objective</button>
+          </div>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <label>Heading (Hindi)
+              <input name="objectivesHeadingHi" value="<%= gurukul.objectives?.headingHi || '' %>">
+            </label>
+            <label>Heading (English)
+              <input name="objectivesHeadingEn" value="<%= gurukul.objectives?.headingEn || '' %>">
+            </label>
+            <label>Link Text (Hindi)
+              <input name="objectivesLinkTextHi" value="<%= gurukul.objectives?.linkTextHi || '' %>">
+            </label>
+            <label>Link Text (English)
+              <input name="objectivesLinkTextEn" value="<%= gurukul.objectives?.linkTextEn || '' %>">
+            </label>
+            <label>Link URL
+              <input name="objectivesLinkUrl" value="<%= gurukul.objectives?.linkUrl || '#donate' %>">
+            </label>
+            <label>Photo URL
+              <input name="objectivesImage" value="<%= gurukul.objectives?.image || '' %>">
+            </label>
+            <label class="full">Upload New Objectives Photo (optional)
+              <input type="file" name="objectivesImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              <% if (gurukul.objectives?.image) { %><img src="<%= gurukul.objectives.image %>" alt="Objectives preview" class="img-preview"><% } %>
+            </label>
+          </div>
+          <div id="objectivesBuilder" class="section-builder"></div>
+          <input type="hidden" name="objectivesJson" id="objectivesJson">
+        </section>
+
+        <!-- 7. DAN KARE / BANK DETAILS -->
+        <section class="editor-panel">
+          <h2>7. दान करें (Donate — Bank Details &amp; QR Code)</h2>
+          <div class="form-grid">
+            <label class="check-label full">
+              <input type="checkbox" name="donateEnabled" <%= gurukul.donate?.enabled !== false ? 'checked' : '' %>>
+              Show "दान करें / Donate" button, modal, and bank details section
+            </label>
+            <label>Heading (Hindi)
+              <input name="donateHeadingHi" value="<%= gurukul.donate?.headingHi || '' %>">
+            </label>
+            <label>Heading (English)
+              <input name="donateHeadingEn" value="<%= gurukul.donate?.headingEn || '' %>">
+            </label>
+            <label>Appeal Subtitle (Hindi)
+              <textarea name="donateSubtitleHi" rows="2"><%= gurukul.donate?.subtitleHi || '' %></textarea>
+            </label>
+            <label>Appeal Subtitle (English)
+              <textarea name="donateSubtitleEn" rows="2"><%= gurukul.donate?.subtitleEn || '' %></textarea>
+            </label>
+            <label>Account Holder Name
+              <input name="donateAccountName" value="<%= gurukul.donate?.accountName || '' %>" placeholder="ARYA GURUKUL TIHAR GRAM">
+            </label>
+            <label>Bank Name
+              <input name="donateBankName" value="<%= gurukul.donate?.bankName || '' %>" placeholder="ICICI Bank">
+            </label>
+            <label>Account Number
+              <input name="donateAccountNumber" value="<%= gurukul.donate?.accountNumber || '' %>" placeholder="336101002236">
+            </label>
+            <label>IFSC Code
+              <input name="donateIfscCode" value="<%= gurukul.donate?.ifscCode || '' %>" placeholder="ICIC0003361">
+            </label>
+            <label>Branch
+              <input name="donateBranch" value="<%= gurukul.donate?.branch || '' %>" placeholder="AJAY ENCLAVE SUBHASH NAGAR">
+            </label>
+            <label>UPI ID (optional)
+              <input name="donateUpiId" value="<%= gurukul.donate?.upiId || '' %>" placeholder="example@icici">
+            </label>
+            <label>Footer Note (Hindi)
+              <textarea name="donateNoteHi" rows="2"><%= gurukul.donate?.noteHi || '' %></textarea>
+            </label>
+            <label>Footer Note (English)
+              <textarea name="donateNoteEn" rows="2"><%= gurukul.donate?.noteEn || '' %></textarea>
+            </label>
+            <label>QR Code Image URL
+              <input name="donateQrImage" value="<%= gurukul.donate?.qrImage || '' %>">
+            </label>
+            <label>Upload New QR Code Image (optional)
+              <input type="file" name="donateQrFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              <% if (gurukul.donate?.qrImage) { %><img src="<%= gurukul.donate.qrImage %>" alt="QR preview" class="qr-preview"><% } %>
+            </label>
+          </div>
+        </section>
+
+        <!-- 8. CONTACT & FOOTER BANNER -->
+        <section class="editor-panel">
+          <h2>8. Contact Information &amp; Footer Banner</h2>
+          <div class="form-grid">
+            <label>Contact Heading (Hindi)
+              <input name="contactHeadingHi" value="<%= gurukul.contact?.headingHi || '' %>">
+            </label>
+            <label>Contact Heading (English)
+              <input name="contactHeadingEn" value="<%= gurukul.contact?.headingEn || '' %>">
+            </label>
+            <label>Contact Subtitle (Hindi)
+              <input name="contactSubtitleHi" value="<%= gurukul.contact?.subtitleHi || '' %>">
+            </label>
+            <label>Contact Subtitle (English)
+              <input name="contactSubtitleEn" value="<%= gurukul.contact?.subtitleEn || '' %>">
+            </label>
+            <label>Phone Number
+              <input name="contactPhone" value="<%= gurukul.contact?.phone || '' %>">
+            </label>
+            <label>Email Address
+              <input name="contactEmail" value="<%= gurukul.contact?.email || '' %>">
+            </label>
+            <label>Mailing Address (Hindi)
+              <input name="contactAddressHi" value="<%= gurukul.contact?.addressHi || '' %>">
+            </label>
+            <label>Mailing Address (English)
+              <input name="contactAddressEn" value="<%= gurukul.contact?.addressEn || '' %>">
+            </label>
+            <label>Footer Banner Image URL
+              <input name="contactBannerImage" value="<%= gurukul.contact?.bannerImage || '' %>">
+            </label>
+            <label>Upload New Footer Banner (optional)
+              <input type="file" name="contactBannerFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              <% if (gurukul.contact?.bannerImage) { %><img src="<%= gurukul.contact.bannerImage %>" alt="Footer banner preview" class="img-preview"><% } %>
+            </label>
+          </div>
+        </section>
+
+        <div class="editor-actions">
+          <a class="secondary-btn" href="/admin">Cancel</a>
+          <button class="primary-btn" type="submit">Save &amp; Publish Main Landing Page</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const escapeJsonForScript = (v) => v;
+    let familyCards = <%- JSON.stringify(gurukul.parivar?.cards || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+    let facilityCards = <%- JSON.stringify(gurukul.facilities?.cards || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+    let visionCards = <%- JSON.stringify(gurukul.vision?.cards || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+    let objectiveItems = <%- JSON.stringify(gurukul.objectives?.items || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+
+    function syncAll() {
+      document.getElementById('familyCardsJson').value = JSON.stringify(familyCards);
+      document.getElementById('facilityCardsJson').value = JSON.stringify(facilityCards);
+      document.getElementById('visionCardsJson').value = JSON.stringify(visionCards);
+      document.getElementById('objectivesJson').value = JSON.stringify(objectiveItems);
+    }
+
+    function makeField(label, value, onChange, multiline = false) {
+      const wrap = document.createElement('label');
+      wrap.className = 'builder-field';
+      const cap = document.createElement('span');
+      cap.textContent = label;
+      wrap.appendChild(cap);
+      const ctrl = document.createElement(multiline ? 'textarea' : 'input');
+      if (multiline) ctrl.rows = 3;
+      else ctrl.type = 'text';
+      ctrl.value = value || '';
+      ctrl.addEventListener('input', () => { onChange(ctrl.value); syncAll(); });
+      wrap.appendChild(ctrl);
+      return wrap;
+    }
+
+    function makeImageField(label, value, onChange) {
+      const wrap = document.createElement('div');
+      wrap.className = 'builder-field';
+      const cap = document.createElement('span');
+      cap.textContent = label;
+      wrap.appendChild(cap);
+
+      const row = document.createElement('div');
+      row.className = 'card-upload-row';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = value || '';
+      input.placeholder = '/uploads/... or https://...';
+      input.addEventListener('input', () => { onChange(input.value); syncAll(); });
+
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
+      fileInput.style.display = 'none';
+
+      const uploadBtn = document.createElement('button');
+      uploadBtn.type = 'button';
+      uploadBtn.className = 'secondary-btn small';
+      uploadBtn.textContent = 'Upload Image';
+
+      const status = document.createElement('span');
+      status.className = 'upload-status';
+
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', async () => {
+        if (!fileInput.files || !fileInput.files[0]) return;
+        status.textContent = 'Uploading...';
+        const fd = new FormData();
+        fd.append('image', fileInput.files[0]);
+        try {
+          const res = await fetch('/admin/gurukul/upload', { method: 'POST', body: fd });
+          const json = await res.json();
+          if (json.success && json.url) {
+            input.value = json.url;
+            onChange(json.url);
+            syncAll();
+            status.textContent = 'Uploaded!';
+          } else {
+            status.textContent = json.error || 'Upload failed';
+          }
+        } catch (_) {
+          status.textContent = 'Upload error';
+        }
+      });
+
+      row.append(input, uploadBtn, fileInput, status);
+      wrap.appendChild(row);
+      return wrap;
+    }
+
+    function makeCardBar(title, list, idx, rerender) {
+      const bar = document.createElement('div');
+      bar.className = 'builder-card-bar';
+      const label = document.createElement('strong');
+      label.textContent = title;
+      bar.appendChild(label);
+
+      const actions = document.createElement('div');
+      actions.className = 'builder-actions';
+      [
+        ['↑', () => { if (idx > 0) { [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]]; rerender(); } }],
+        ['↓', () => { if (idx < list.length - 1) { [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]]; rerender(); } }],
+        ['Delete', () => { list.splice(idx, 1); rerender(); }]
+      ].forEach(([txt, fn]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = txt === 'Delete' ? 'danger-btn small' : 'secondary-btn small';
+        b.textContent = txt;
+        b.addEventListener('click', fn);
+        actions.appendChild(b);
+      });
+      bar.appendChild(actions);
+      return bar;
+    }
+
+    function renderFamily() {
+      const root = document.getElementById('familyBuilder');
+      root.replaceChildren();
+      familyCards.forEach((c, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Family Card ${i + 1}: ${c.titleHi || c.titleEn || ''}`, familyCards, i, renderFamily));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        fields.appendChild(makeField('Title (Hindi)', c.titleHi, v => c.titleHi = v));
+        fields.appendChild(makeField('Title (English)', c.titleEn, v => c.titleEn = v));
+        fields.appendChild(makeImageField('Photo', c.image, v => c.image = v));
+        fields.appendChild(makeField('Link URL', c.link, v => c.link = v));
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    function renderFacilities() {
+      const root = document.getElementById('facilityBuilder');
+      root.replaceChildren();
+      facilityCards.forEach((c, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Facility ${i + 1}: ${c.titleHi || c.titleEn || ''}`, facilityCards, i, renderFacilities));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        fields.appendChild(makeField('Title (Hindi)', c.titleHi, v => c.titleHi = v));
+        fields.appendChild(makeField('Title (English)', c.titleEn, v => c.titleEn = v));
+        fields.appendChild(makeField('Description (Hindi)', c.descriptionHi, v => c.descriptionHi = v, true));
+        fields.appendChild(makeField('Description (English)', c.descriptionEn, v => c.descriptionEn = v, true));
+        fields.appendChild(makeImageField('Card Image', c.image, v => c.image = v));
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    function renderVision() {
+      const root = document.getElementById('visionBuilder');
+      root.replaceChildren();
+      visionCards.forEach((c, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Vision Card ${i + 1}`, visionCards, i, renderVision));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        fields.appendChild(makeField('Text (Hindi)', c.textHi, v => c.textHi = v, true));
+        fields.appendChild(makeField('Text (English)', c.textEn, v => c.textEn = v, true));
+        fields.appendChild(makeImageField('Card Image', c.image, v => c.image = v));
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    function renderObjectives() {
+      const root = document.getElementById('objectivesBuilder');
+      root.replaceChildren();
+      objectiveItems.forEach((item, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Objective ${i + 1}`, objectiveItems, i, renderObjectives));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        fields.appendChild(makeField('Objective (Hindi)', item.textHi, v => item.textHi = v));
+        fields.appendChild(makeField('Objective (English)', item.textEn, v => item.textEn = v));
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    document.getElementById('addFamilyCard').addEventListener('click', () => {
+      familyCards.push({ titleHi: 'नया कार्ड', titleEn: 'New Card', image: '/uploads/gurukul/card-placeholder.jpg', link: '#facilities' });
+      renderFamily();
+    });
+    document.getElementById('addFacilityCard').addEventListener('click', () => {
+      facilityCards.push({ titleHi: 'नई सुविधा', titleEn: 'New Facility', descriptionHi: '', descriptionEn: '', image: '/uploads/gurukul/card-placeholder.jpg' });
+      renderFacilities();
+    });
+    document.getElementById('addVisionCard').addEventListener('click', () => {
+      visionCards.push({ textHi: '', textEn: '', image: '/uploads/gurukul/card-placeholder.jpg' });
+      renderVision();
+    });
+    document.getElementById('addObjectiveItem').addEventListener('click', () => {
+      objectiveItems.push({ textHi: '', textEn: '' });
+      renderObjectives();
+    });
+
+    document.getElementById('gurukulForm').addEventListener('submit', syncAll);
+
+    renderFamily();
+    renderFacilities();
+    renderVision();
+    renderObjectives();
+  </script>
+</body>
+</html>

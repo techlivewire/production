@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %></title>
+  <link rel="icon" href="/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/gurukul-landing.css" />
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="gk-nav" id="gkNav">
+    <div class="gk-nav-inner">
+      <a href="/" class="gk-brand">
+        <span class="gk-brand-mark">ॐ</span>
+        <span data-hi="<%= gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>" data-en="<%= gurukul.hero?.eyebrowEn || 'Arya Gurukul Tihar Gram' %>">
+          <%= gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>
+        </span>
+      </a>
+
+      <ul class="gk-links">
+        <li><a href="#parichay" data-hi="परिचय" data-en="About">परिचय</a></li>
+     
+        <li><a href="#facilities" data-hi="प्रशिक्षण और सुविधाएं" data-en="Facilities">प्रशिक्षण और सुविधाएं</a></li>
+        <li><a href="#vision" data-hi="दृष्टि और लक्ष्य" data-en="Vision & Goals">दृष्टि</a></li>
+        <li><a href="/elibrary" data-hi="ई-लाइब्रेरी" data-en="eLibrary">ई-लाइब्रेरी</a></li>
+        <li><a href="#contact" data-hi="संपर्क" data-en="Contact">संपर्क</a></li>
+        <% if (userRole === 'admin') { %>
+          <li><a href="/admin/gurukul" data-hi="एडमिन" data-en="Admin">एडमिन</a></li>
+        <% } %>
+      </ul>
+
+      <div class="gk-nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang-btn="hi">हिन्दी</button>
+          <button type="button" class="lang-btn" data-lang-btn="en">English</button>
+        </div>
+
+        <% if (gurukul.donate?.enabled !== false) { %>
+          <button type="button" class="gk-donate-btn" id="openDonateModal" data-hi="<%= gurukul.donate?.headingHi || 'दान करें' %>" data-en="<%= gurukul.donate?.headingEn || 'Donate' %>">
+            <%= gurukul.donate?.headingHi || 'दान करें' %>
+          </button>
+        <% } %>
+
+        <button type="button" class="gk-menu-btn" id="gkMenuBtn" aria-label="Toggle menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section
+      id="home"
+      class="gk-hero"
+      style="background-image: url('<%= gurukul.hero?.image || '/uploads/gurukul/hero-library.jpg' %>');"
+    >
+      <div class="gk-hero-inner">
+        <p
+          class="gk-hero-eyebrow"
+          data-hi="<%= gurukul.hero?.eyebrowHi || '' %>"
+          data-en="<%= gurukul.hero?.eyebrowEn || gurukul.hero?.eyebrowHi || '' %>"
+        ><%= gurukul.hero?.eyebrowHi || '' %></p>
+
+        <h1
+          class="gk-hero-title"
+          data-hi="<%= gurukul.hero?.titleHi || '' %>"
+          data-en="<%= gurukul.hero?.titleEn || gurukul.hero?.titleHi || '' %>"
+        ><%= gurukul.hero?.titleHi || '' %></h1>
+
+        <div class="gk-hero-actions">
+          <% if (gurukul.hero?.buttonTextHi || gurukul.hero?.buttonTextEn) { %>
+            <a
+              href="<%= gurukul.hero?.buttonUrl || '#parichay' %>"
+              class="gk-btn-primary"
+              data-hi="<%= gurukul.hero?.buttonTextHi || 'और जानें' %>"
+              data-en="<%= gurukul.hero?.buttonTextEn || 'Learn More' %>"
+            ><%= gurukul.hero?.buttonTextHi || 'और जानें' %></a>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PARICHAY / INTRODUCTION -->
+    <section id="parichay" class="gk-parichay">
+      <div class="gk-parichay-grid">
+        <div class="gk-parichay-media">
+          <img
+            src="<%= gurukul.parichay?.image || '/uploads/gurukul/parichay-group.png' %>"
+            alt="<%= gurukul.parichay?.headingHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>"
+            loading="lazy"
+          />
+        </div>
+        <div class="gk-parichay-copy">
+          <p
+            class="gk-section-kicker"
+            data-hi="<%= gurukul.parichay?.eyebrowHi || 'परिचय' %>"
+            data-en="<%= gurukul.parichay?.eyebrowEn || 'Introduction' %>"
+          ><%= gurukul.parichay?.eyebrowHi || 'परिचय' %></p>
+
+          <h2
+            class="gk-section-title"
+            data-hi="<%= gurukul.parichay?.headingHi || '' %>"
+            data-en="<%= gurukul.parichay?.headingEn || gurukul.parichay?.headingHi || '' %>"
+          ><%= gurukul.parichay?.headingHi || '' %></h2>
+
+          <p
+            class="gk-parichay-text"
+            data-hi="<%= gurukul.parichay?.bodyHi || '' %>"
+            data-en="<%= gurukul.parichay?.bodyEn || gurukul.parichay?.bodyHi || '' %>"
+          ><%= gurukul.parichay?.bodyHi || '' %></p>
+
+          <% if (gurukul.parichay?.linkTextHi || gurukul.parichay?.linkTextEn) { %>
+            <a
+              href="<%= gurukul.parichay?.linkUrl || '#parivar' %>"
+              class="gk-underlined-link"
+              data-hi="<%= gurukul.parichay?.linkTextHi || 'और जानें' %>"
+              data-en="<%= gurukul.parichay?.linkTextEn || 'Learn More' %>"
+            ><%= gurukul.parichay?.linkTextHi || 'और जानें' %></a>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GURUKUL PARIVAR -->
+    <section id="parivar" class="gk-parivar">
+      <div class="gk-wrap">
+        <h2
+          class="gk-section-title"
+          data-hi="<%= gurukul.parivar?.headingHi || 'गुरुकुल परिवार' %>"
+          data-en="<%= gurukul.parivar?.headingEn || 'Gurukul Family' %>"
+        ><%= gurukul.parivar?.headingHi || 'गुरुकुल परिवार' %></h2>
+
+        <p
+          class="gk-parivar-subtitle"
+          data-hi="<%= gurukul.parivar?.subtitleHi || '' %>"
+          data-en="<%= gurukul.parivar?.subtitleEn || gurukul.parivar?.subtitleHi || '' %>"
+        ><%= gurukul.parivar?.subtitleHi || '' %></p>
+
+        <div class="gk-parivar-grid">
+          <% (gurukul.parivar?.cards || []).forEach((card) => { %>
+            <a href="<%= card.link || '#facilities' %>" class="gk-parivar-card">
+              <div class="gk-parivar-img">
+                <img src="<%= card.image || '/uploads/gurukul/card-placeholder.jpg' %>" alt="<%= card.titleHi || card.titleEn %>" loading="lazy" />
+              </div>
+              <div
+                class="gk-parivar-caption"
+                data-hi="<%= card.titleHi || '' %>"
+                data-en="<%= card.titleEn || card.titleHi || '' %>"
+              ><%= card.titleHi || '' %></div>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PRASHIKSHAN AUR SUVIDHAYEIN (8 CARDS) -->
+    <section id="facilities" class="gk-facilities">
+      <div class="gk-wrap">
+        <h2
+          class="gk-section-title"
+          data-hi="<%= gurukul.facilities?.headingHi || 'प्रशिक्षण और सुविधाएं' %>"
+          data-en="<%= gurukul.facilities?.headingEn || 'Training & Facilities' %>"
+        ><%= gurukul.facilities?.headingHi || 'प्रशिक्षण और सुविधाएं' %></h2>
+
+        <div class="gk-facilities-grid">
+          <% (gurukul.facilities?.cards || []).forEach((card) => { %>
+            <article class="gk-facility-card">
+              <div class="gk-facility-img">
+                <img src="<%= card.image || '/uploads/gurukul/card-placeholder.jpg' %>" alt="<%= card.titleHi || card.titleEn %>" loading="lazy" />
+              </div>
+              <div class="gk-facility-body">
+                <h3
+                  data-hi="<%= card.titleHi || '' %>"
+                  data-en="<%= card.titleEn || card.titleHi || '' %>"
+                ><%= card.titleHi || '' %></h3>
+                <p
+                  data-hi="<%= card.descriptionHi || '' %>"
+                  data-en="<%= card.descriptionEn || card.descriptionHi || '' %>"
+                ><%= card.descriptionHi || '' %></p>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DRISHTI AUR LAKSHYA (4 WHITE CARDS ON TERRACOTTA BAND) -->
+    <section id="vision" class="gk-vision">
+      <div class="gk-wrap">
+        <h2
+          data-hi="<%= gurukul.vision?.headingHi || 'दृष्टि और लक्ष्य' %>"
+          data-en="<%= gurukul.vision?.headingEn || 'Vision & Mission' %>"
+        ><%= gurukul.vision?.headingHi || 'दृष्टि और लक्ष्य' %></h2>
+
+        <p
+          class="gk-vision-subtitle"
+          data-hi="<%= gurukul.vision?.subtitleHi || '' %>"
+          data-en="<%= gurukul.vision?.subtitleEn || gurukul.vision?.subtitleHi || '' %>"
+        ><%= gurukul.vision?.subtitleHi || '' %></p>
+
+        <div class="gk-vision-grid">
+          <% (gurukul.vision?.cards || []).forEach((card) => { %>
+            <article class="gk-vision-card">
+              <div class="gk-vision-img">
+                <img src="<%= card.image || '/uploads/gurukul/card-placeholder.jpg' %>" alt="" loading="lazy" />
+              </div>
+              <div
+                class="gk-vision-body"
+                data-hi="<%= card.textHi || '' %>"
+                data-en="<%= card.textEn || card.textHi || '' %>"
+              ><%= card.textHi || '' %></div>
+            </article>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. KEY OBJECTIVES (PHOTO + NUMBERED LIST) -->
+    <section id="objectives" class="gk-objectives">
+      <div class="gk-objectives-grid">
+        <div class="gk-objectives-media">
+          <img
+            src="<%= gurukul.objectives?.image || '/uploads/gurukul/objectives-dining.jpg' %>"
+            alt="<%= gurukul.objectives?.headingHi || '' %>"
+            loading="lazy"
+          />
+        </div>
+        <div class="gk-objectives-copy">
+          <h2
+            data-hi="<%= gurukul.objectives?.headingHi || '' %>"
+            data-en="<%= gurukul.objectives?.headingEn || gurukul.objectives?.headingHi || '' %>"
+          ><%= gurukul.objectives?.headingHi || '' %></h2>
+
+          <ol class="gk-objectives-list">
+            <% (gurukul.objectives?.items || []).forEach((item, idx) => { %>
+              <li>
+                <span><%= idx + 1 %>. </span><span
+                  data-hi="<%= item.textHi || '' %>"
+                  data-en="<%= item.textEn || item.textHi || '' %>"
+                ><%= item.textHi || '' %></span>
+              </li>
+            <% }) %>
+          </ol>
+
+          <% if (gurukul.objectives?.linkTextHi || gurukul.objectives?.linkTextEn) { %>
+            <div>
+              <a
+                href="<%= gurukul.objectives?.linkUrl || '#donate' %>"
+                class="gk-underlined-link"
+                data-hi="<%= gurukul.objectives?.linkTextHi || 'और जानें' %>"
+                data-en="<%= gurukul.objectives?.linkTextEn || 'Learn More' %>"
+              ><%= gurukul.objectives?.linkTextHi || 'और जानें' %></a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. DAN KARE / DONATE BANK DETAILS -->
+    <% if (gurukul.donate?.enabled !== false) { %>
+      <section id="donate" class="gk-donate-section">
+        <div class="gk-wrap">
+          <div class="gk-donate-box">
+            <div class="gk-donate-details">
+              <h2
+                data-hi="<%= gurukul.donate?.headingHi || 'दान करें' %>"
+                data-en="<%= gurukul.donate?.headingEn || 'Donate' %>"
+              ><%= gurukul.donate?.headingHi || 'दान करें' %></h2>
+
+              <p
+                class="gk-donate-sub"
+                data-hi="<%= gurukul.donate?.subtitleHi || '' %>"
+                data-en="<%= gurukul.donate?.subtitleEn || gurukul.donate?.subtitleHi || '' %>"
+              ><%= gurukul.donate?.subtitleHi || '' %></p>
+
+              <div class="gk-bank-grid">
+                <% if (gurukul.donate?.accountName) { %>
+                  <div class="gk-bank-row">
+                    <div>
+                      <small data-hi="खाता धारक का नाम" data-en="Account Name">खाता धारक का नाम</small>
+                      <strong><%= gurukul.donate.accountName %></strong>
+                    </div>
+                  </div>
+                <% } %>
+
+                <% if (gurukul.donate?.bankName) { %>
+                  <div class="gk-bank-row">
+                    <div>
+                      <small data-hi="बैंक का नाम" data-en="Bank Name">बैंक का नाम</small>
+                      <strong><%= gurukul.donate.bankName %></strong>
+                    </div>
+                  </div>
+                <% } %>
+
+                <% if (gurukul.donate?.accountNumber) { %>
+                  <div class="gk-bank-row">
+                    <div>
+                      <small data-hi="खाता संख्या" data-en="Account Number">खाता संख्या</small>
+                      <strong><%= gurukul.donate.accountNumber %></strong>
+                    </div>
+                    <button type="button" class="gk-copy-btn" data-copy="<%= gurukul.donate.accountNumber %>" data-hi="कॉपी करें" data-en="Copy">कॉपी करें</button>
+                  </div>
+                <% } %>
+
+                <% if (gurukul.donate?.ifscCode) { %>
+                  <div class="gk-bank-row">
+                    <div>
+                      <small data-hi="IFSC कोड" data-en="IFSC Code">IFSC कोड</small>
+                      <strong><%= gurukul.donate.ifscCode %></strong>
+                    </div>
+                    <button type="button" class="gk-copy-btn" data-copy="<%= gurukul.donate.ifscCode %>" data-hi="कॉपी करें" data-en="Copy">कॉपी करें</button>
+                  </div>
+                <% } %>
+
+                <% if (gurukul.donate?.branch) { %>
+                  <div class="gk-bank-row">
+                    <div>
+                      <small data-hi="शाखा" data-en="Branch">शाखा</small>
+                      <strong><%= gurukul.donate.branch %></strong>
+                    </div>
+                  </div>
+                <% } %>
+
+                <% if (gurukul.donate?.upiId) { %>
+                  <div class="gk-bank-row">
+                    <div>
+                      <small data-hi="UPI आईडी" data-en="UPI ID">UPI आईडी</small>
+                      <strong><%= gurukul.donate.upiId %></strong>
+                    </div>
+                    <button type="button" class="gk-copy-btn" data-copy="<%= gurukul.donate.upiId %>" data-hi="कॉपी करें" data-en="Copy">कॉपी करें</button>
+                  </div>
+                <% } %>
+              </div>
+
+              <% if (gurukul.donate?.noteHi || gurukul.donate?.noteEn) { %>
+                <p
+                  class="gk-donate-note"
+                  data-hi="<%= gurukul.donate?.noteHi || '' %>"
+                  data-en="<%= gurukul.donate?.noteEn || gurukul.donate?.noteHi || '' %>"
+                ><%= gurukul.donate?.noteHi || '' %></p>
+              <% } %>
+            </div>
+
+            <% if (gurukul.donate?.qrImage) { %>
+              <div class="gk-qr-card">
+                <img src="<%= gurukul.donate.qrImage %>" alt="Donate QR Code" loading="lazy" />
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </section>
+    <% } %>
+
+    <!-- 8. BOOKSHELF FOOTER BANNER -->
+    <div class="gk-footer-banner">
+      <img
+        src="<%= gurukul.contact?.bannerImage || '/uploads/gurukul/footer-bookshelf.jpg' %>"
+        alt="Gurukul Library"
+        loading="lazy"
+      />
+    </div>
+  </main>
+
+  <!-- CONTACT INFORMATION FOOTER -->
+  <footer id="contact" class="gk-footer">
+    <div class="gk-wrap">
+      <div class="gk-contact-grid">
+        <div>
+          <h3
+            class="gk-contact-title"
+            data-hi="<%= gurukul.contact?.headingHi || 'Contact Information' %>"
+            data-en="<%= gurukul.contact?.headingEn || 'Contact Information' %>"
+          ><%= gurukul.contact?.headingEn || 'Contact Information' %></h3>
+          <p
+            class="gk-contact-sub"
+            data-hi="<%= gurukul.contact?.subtitleHi || 'How to get in touch with us.' %>"
+            data-en="<%= gurukul.contact?.subtitleEn || 'How to get in touch with us.' %>"
+          ><%= gurukul.contact?.subtitleEn || 'How to get in touch with us.' %></p>
+        </div>
+
+        <div class="gk-contact-item">
+          <h4 data-hi="फोन नंबर" data-en="Phone Number">Phone Number</h4>
+          <p><a href="tel:<%= gurukul.contact?.phone || '' %>"><%= gurukul.contact?.phone || '' %></a></p>
+        </div>
+
+        <div class="gk-contact-item">
+          <h4 data-hi="ईमेल पता" data-en="Email Address">Email Address</h4>
+          <p><a href="mailto:<%= gurukul.contact?.email || '' %>"><%= gurukul.contact?.email || '' %></a></p>
+        </div>
+
+        <div class="gk-contact-item">
+          <h4 data-hi="पता" data-en="Mailing Address">Mailing Address</h4>
+          <p
+            data-hi="<%= gurukul.contact?.addressHi || '' %>"
+            data-en="<%= gurukul.contact?.addressEn || gurukul.contact?.addressHi || '' %>"
+          ><%= gurukul.contact?.addressEn || gurukul.contact?.addressHi || '' %></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gk-footer-bottom">
+      <span
+        data-hi="© <%= new Date().getFullYear() %> आर्य गुरुकुल तिहाड़ ग्राम। सर्वाधिकार सुरक्षित।"
+        data-en="© <%= new Date().getFullYear() %> Arya Gurukul Tihar Gram. All rights reserved."
+      >© <%= new Date().getFullYear() %> आर्य गुरुकुल तिहाड़ ग्राम। सर्वाधिकार सुरक्षित।</span>
+      <div>
+        <a href="/elibrary" data-hi="ई-लाइब्रेरी" data-en="eLibrary">ई-लाइब्रेरी</a>
+        &nbsp;·&nbsp;
+        <a href="/elibrary/search" data-hi="पुस्तक खोजें" data-en="Search Books">पुस्तक खोजें</a>
+        &nbsp;·&nbsp;
+        <a href="/contact" data-hi="संपर्क फॉर्म" data-en="Contact Form">संपर्क फॉर्म</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DONATE MODAL -->
+  <% if (gurukul.donate?.enabled !== false) { %>
+    <div class="gk-modal-backdrop" id="donateModal" aria-hidden="true">
+      <div class="gk-modal" role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
+        <button type="button" class="gk-modal-close" id="closeDonateModal" aria-label="Close">×</button>
+        <div class="gk-donate-box" style="border:0;padding:0;background:transparent;">
+          <div class="gk-donate-details">
+            <h2
+              id="donateModalTitle"
+              data-hi="<%= gurukul.donate?.headingHi || 'दान करें' %>"
+              data-en="<%= gurukul.donate?.headingEn || 'Donate' %>"
+            ><%= gurukul.donate?.headingHi || 'दान करें' %></h2>
+            <p
+              class="gk-donate-sub"
+              data-hi="<%= gurukul.donate?.subtitleHi || '' %>"
+              data-en="<%= gurukul.donate?.subtitleEn || gurukul.donate?.subtitleHi || '' %>"
+            ><%= gurukul.donate?.subtitleHi || '' %></p>
+
+            <div class="gk-bank-grid">
+              <% if (gurukul.donate?.accountName) { %>
+                <div class="gk-bank-row">
+                  <div>
+                    <small data-hi="खाता धारक का नाम" data-en="Account Name">खाता धारक का नाम</small>
+                    <strong><%= gurukul.donate.accountName %></strong>
+                  </div>
+                </div>
+              <% } %>
+              <% if (gurukul.donate?.bankName) { %>
+                <div class="gk-bank-row">
+                  <div>
+                    <small data-hi="बैंक का नाम" data-en="Bank Name">बैंक का नाम</small>
+                    <strong><%= gurukul.donate.bankName %></strong>
+                  </div>
+                </div>
+              <% } %>
+              <% if (gurukul.donate?.accountNumber) { %>
+                <div class="gk-bank-row">
+                  <div>
+                    <small data-hi="खाता संख्या" data-en="Account Number">खाता संख्या</small>
+                    <strong><%= gurukul.donate.accountNumber %></strong>
+                  </div>
+                  <button type="button" class="gk-copy-btn" data-copy="<%= gurukul.donate.accountNumber %>" data-hi="कॉपी करें" data-en="Copy">कॉपी करें</button>
+                </div>
+              <% } %>
+              <% if (gurukul.donate?.ifscCode) { %>
+                <div class="gk-bank-row">
+                  <div>
+                    <small data-hi="IFSC कोड" data-en="IFSC Code">IFSC कोड</small>
+                    <strong><%= gurukul.donate.ifscCode %></strong>
+                  </div>
+                  <button type="button" class="gk-copy-btn" data-copy="<%= gurukul.donate.ifscCode %>" data-hi="कॉपी करें" data-en="Copy">कॉपी करें</button>
+                </div>
+              <% } %>
+              <% if (gurukul.donate?.branch) { %>
+                <div class="gk-bank-row">
+                  <div>
+                    <small data-hi="शाखा" data-en="Branch">शाखा</small>
+                    <strong><%= gurukul.donate.branch %></strong>
+                  </div>
+                </div>
+              <% } %>
+              <% if (gurukul.donate?.upiId) { %>
+                <div class="gk-bank-row">
+                  <div>
+                    <small data-hi="UPI आईडी" data-en="UPI ID">UPI आईडी</small>
+                    <strong><%= gurukul.donate.upiId %></strong>
+                  </div>
+                  <button type="button" class="gk-copy-btn" data-copy="<%= gurukul.donate.upiId %>" data-hi="कॉपी करें" data-en="Copy">कॉपी करें</button>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <% if (gurukul.donate?.qrImage) { %>
+            <div class="gk-qr-card">
+              <img src="<%= gurukul.donate.qrImage %>" alt="Donate QR Code" />
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <script>
+    (function () {
+      // Mobile nav toggle
+      const nav = document.getElementById("gkNav");
+      const menuBtn = document.getElementById("gkMenuBtn");
+      if (menuBtn && nav) {
+        menuBtn.addEventListener("click", () => nav.classList.toggle("menu-open"));
+        nav.querySelectorAll(".gk-links a").forEach((a) =>
+          a.addEventListener("click", () => nav.classList.remove("menu-open"))
+        );
+      }
+
+      // English <-> Hindi Translator
+      const langButtons = document.querySelectorAll("[data-lang-btn]");
+      function applyLanguage(lang) {
+        const active = lang === "en" ? "en" : "hi";
+        document.documentElement.lang = active;
+        document.querySelectorAll("[data-hi][data-en]").forEach((el) => {
+          const text = el.getAttribute(active === "en" ? "data-en" : "data-hi");
+          if (text !== null && text !== "") el.textContent = text;
+        });
+        langButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === active);
+        });
+        try { localStorage.setItem("gurukul_lang", active); } catch (_) {}
+      }
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener("click", () => applyLanguage(btn.getAttribute("data-lang-btn")));
+      });
+
+      let savedLang = "hi";
+      try { savedLang = localStorage.getItem("gurukul_lang") || "hi"; } catch (_) {}
+      applyLanguage(savedLang);
+
+      // Donate modal
+      const modal = document.getElementById("donateModal");
+      const openBtn = document.getElementById("openDonateModal");
+      const closeBtn = document.getElementById("closeDonateModal");
+      if (modal && openBtn && closeBtn) {
+        const closeModal = () => { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); };
+        openBtn.addEventListener("click", () => { modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); });
+        closeBtn.addEventListener("click", closeModal);
+        modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+      }
+
+      // Copy bank details buttons
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const val = btn.getAttribute("data-copy");
+          try {
+            await navigator.clipboard.writeText(val);
+            const isEn = document.documentElement.lang === "en";
+            btn.textContent = isEn ? "Copied!" : "कॉपी हो गया!";
+            setTimeout(() => {
+              btn.textContent = isEn ? (btn.getAttribute("data-en") || "Copy") : (btn.getAttribute("data-hi") || "कॉपी करें");
+            }, 1600);
+          } catch (_) {}
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
