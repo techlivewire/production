@@ -36,12 +36,14 @@ const siteMetaRepo = require("./models/siteMeta");
 
 // ── Config ────────────────────────────────────────────────────────────────────
 const upload = require("./config/multer");
+const { saveUploadedImage, serveMedia } = require("./services/mediaStorage");
 const connectDb = require("./DB/DbConnect");
 const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 const eLibraryRoutes = require("./routes/eLibraryRoutes");
 const gurukulRoutes = require("./routes/gurukulRoutes");
+const translateRoutes = require("./routes/translateRoutes");
 const authRoutes = require("./routes/authRoutes");
 const submissionRoutes = require("./routes/submissionRoutes");
 
@@ -70,6 +72,8 @@ app.set("views", path.join(__dirname, "views"));
 app.use(securityHeaders);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+app.get("/media/:id", serveMedia);
+app.use("/uploads/gurukul", express.static(path.join(__dirname, "public/images/gurukul")));
 app.use(express.static("public"));
 
 // ── Sessions ──────────────────────────────────────────────────────────────────
@@ -109,6 +113,7 @@ app.get("/health", (req, res) => res.status(200).send("OK"));
 // ── Mount routes ──────────────────────────────────────────────────────────────
 app.use("/", require("./routes/siteRoutes"));
 app.use(gurukulRoutes);
+app.use(translateRoutes);
 app.use(require("./routes/eventRoutes"));
 app.use(eLibraryRoutes);
 app.use(authRoutes);
@@ -197,10 +202,10 @@ app.post("/updateSiteMeta", requireTenant, requireAdmin, upload.single("favicon"
     const updateData = { tenantId, pageTitle };
 
     if (req.file) {
-      updateData.favicon = "/uploads/" + req.file.filename;
+      updateData.favicon = await saveUploadedImage(req.file, tenantId);
     }
 
-    await siteMetaRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
+    await siteMetaRepo.findOneAndUpdate({ tenantId }, { $set: updateData }, { upsert: true, new: true });
     res.redirect("/admin");
   } catch (err) {
     next(err);
@@ -250,14 +255,14 @@ app.post("/updatePageStructured", requireTenant, requireAdmin, async (req, res, 
 app.post("/updateLogo", requireTenant, requireAdmin, upload.single("image"), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
-    const { logoTextTop, logoTextBottom } = req.body;
-    const updateData = { tenantId, logoTextTop, logoTextBottom };
+    const { logoTextTop, logoTextTopHi, logoTextBottom, logoTextBottomHi } = req.body;
+    const updateData = { tenantId, logoTextTop, logoTextTopHi, logoTextBottom, logoTextBottomHi };
 
     if (req.file) {
-      updateData.image = "/uploads/" + req.file.filename;
+      updateData.image = await saveUploadedImage(req.file, tenantId);
     }
 
-    await logoRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
+    await logoRepo.findOneAndUpdate({ tenantId }, { $set: updateData }, { upsert: true, new: true });
     res.redirect("/elibrary");
   } catch (err) {
     next(err);
@@ -267,14 +272,14 @@ app.post("/updateLogo", requireTenant, requireAdmin, upload.single("image"), asy
 app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 5), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
-    const { label, heading, description } = req.body;
-    const updateData = { tenantId, label, heading, description };
+    const { label, labelHi, heading, headingHi, description, descriptionHi } = req.body;
+    const updateData = { tenantId, label, labelHi, heading, headingHi, description, descriptionHi };
 
     if (req.files && req.files.length > 0) {
-      updateData.images = req.files.map((file) => "/uploads/" + file.filename);
+      updateData.images = await Promise.all(req.files.map((file) => saveUploadedImage(file, tenantId)));
     }
 
-    await colCardRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
+    await colCardRepo.findOneAndUpdate({ tenantId }, { $set: updateData }, { upsert: true, new: true });
     res.redirect("/elibrary");
   } catch (err) {
     next(err);
@@ -303,14 +308,14 @@ app.post("/updateColor", requireTenant, requireAdmin, async (req, res, next) => 
 app.post("/updateTitle", requireTenant, requireAdmin, upload.single("image"), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
-    const { title, subTitle, heroEyebrow, heroUrl, heroUrlText } = req.body;
-    const updateData = { tenantId, title, subTitle, heroEyebrow, heroUrl, heroUrlText };
+    const { title, titleHi, subTitle, subTitleHi, heroEyebrow, heroEyebrowHi, heroUrl, heroUrlText, heroUrlTextHi } = req.body;
+    const updateData = { tenantId, title, titleHi, subTitle, subTitleHi, heroEyebrow, heroEyebrowHi, heroUrl, heroUrlText, heroUrlTextHi };
 
     if (req.file) {
-      updateData.heroImage = "/uploads/" + req.file.filename;
+      updateData.heroImage = await saveUploadedImage(req.file, tenantId);
     }
 
-    await titleRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
+    await titleRepo.findOneAndUpdate({ tenantId }, { $set: updateData }, { upsert: true, new: true });
     res.redirect("/elibrary");
   } catch (err) {
     next(err);
@@ -340,14 +345,14 @@ app.post("/updateVideo", requireTenant, requireAdmin, async (req, res, next) => 
 app.post("/updateAbout", requireTenant, requireAdmin, upload.array("images", 10), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
-    const { title, description } = req.body;
-    const updateData = { tenantId, title, description };
+    const { title, titleHi, description, descriptionHi } = req.body;
+    const updateData = { tenantId, title, titleHi, description, descriptionHi };
 
     if (req.files && req.files.length > 0) {
-      updateData.images = req.files.map((file) => "/uploads/" + file.filename);
+      updateData.images = await Promise.all(req.files.map((file) => saveUploadedImage(file, tenantId)));
     }
 
-    await aboutRepo.findOneAndUpdate({ tenantId }, updateData, { upsert: true, new: true });
+    await aboutRepo.findOneAndUpdate({ tenantId }, { $set: updateData }, { upsert: true, new: true });
     res.redirect("/elibrary");
   } catch (err) {
     next(err);
@@ -358,9 +363,11 @@ app.post("/updateDeal", requireTenant, requireAdmin, async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
     const {
-      label, pill1, pill2, title, buttonText,
-      card1Heading, card1Text, card2Heading, card2Text,
-      card3Heading, card3Text, card4Heading, card4Text,
+      label, labelHi, pill1, pill1Hi, pill2, pill2Hi, title, titleHi, buttonText, buttonTextHi,
+      card1Heading, card1HeadingHi, card1Text, card1TextHi,
+      card2Heading, card2HeadingHi, card2Text, card2TextHi,
+      card3Heading, card3HeadingHi, card3Text, card3TextHi,
+      card4Heading, card4HeadingHi, card4Text, card4TextHi,
     } = req.body;
 
     await SiteContent.findOneAndUpdate(
@@ -368,12 +375,19 @@ app.post("/updateDeal", requireTenant, requireAdmin, async (req, res, next) => {
       {
         $set: {
           tenantId,
-          "deal.label": label, "deal.pill1": pill1, "deal.pill2": pill2,
-          "deal.title": title, "deal.buttonText": buttonText,
-          "deal.card1Heading": card1Heading, "deal.card1Text": card1Text,
-          "deal.card2Heading": card2Heading, "deal.card2Text": card2Text,
-          "deal.card3Heading": card3Heading, "deal.card3Text": card3Text,
-          "deal.card4Heading": card4Heading, "deal.card4Text": card4Text,
+          "deal.label": label, "deal.labelHi": labelHi,
+          "deal.pill1": pill1, "deal.pill1Hi": pill1Hi,
+          "deal.pill2": pill2, "deal.pill2Hi": pill2Hi,
+          "deal.title": title, "deal.titleHi": titleHi,
+          "deal.buttonText": buttonText, "deal.buttonTextHi": buttonTextHi,
+          "deal.card1Heading": card1Heading, "deal.card1HeadingHi": card1HeadingHi,
+          "deal.card1Text": card1Text, "deal.card1TextHi": card1TextHi,
+          "deal.card2Heading": card2Heading, "deal.card2HeadingHi": card2HeadingHi,
+          "deal.card2Text": card2Text, "deal.card2TextHi": card2TextHi,
+          "deal.card3Heading": card3Heading, "deal.card3HeadingHi": card3HeadingHi,
+          "deal.card3Text": card3Text, "deal.card3TextHi": card3TextHi,
+          "deal.card4Heading": card4Heading, "deal.card4HeadingHi": card4HeadingHi,
+          "deal.card4Text": card4Text, "deal.card4TextHi": card4TextHi,
         },
       },
       { upsert: true, new: true }
@@ -388,9 +402,11 @@ app.post("/updateTopics", requireTenant, requireAdmin, async (req, res, next) =>
   try {
     const tenantId = req.tenant._id;
     const {
-      label, heading,
-      topic1Heading, topic1Text, topic2Heading, topic2Text,
-      topic3Heading, topic3Text, whyHeading, whyText, whyButton,
+      label, labelHi, heading, headingHi,
+      topic1Heading, topic1HeadingHi, topic1Text, topic1TextHi,
+      topic2Heading, topic2HeadingHi, topic2Text, topic2TextHi,
+      topic3Heading, topic3HeadingHi, topic3Text, topic3TextHi,
+      whyHeading, whyHeadingHi, whyText, whyTextHi, whyButton, whyButtonHi,
     } = req.body;
 
     await SiteContent.findOneAndUpdate(
@@ -398,12 +414,17 @@ app.post("/updateTopics", requireTenant, requireAdmin, async (req, res, next) =>
       {
         $set: {
           tenantId,
-          "topics.label": label, "topics.heading": heading,
-          "topics.topic1Heading": topic1Heading, "topics.topic1Text": topic1Text,
-          "topics.topic2Heading": topic2Heading, "topics.topic2Text": topic2Text,
-          "topics.topic3Heading": topic3Heading, "topics.topic3Text": topic3Text,
-          "topics.whyHeading": whyHeading, "topics.whyText": whyText,
-          "topics.whyButton": whyButton,
+          "topics.label": label, "topics.labelHi": labelHi,
+          "topics.heading": heading, "topics.headingHi": headingHi,
+          "topics.topic1Heading": topic1Heading, "topics.topic1HeadingHi": topic1HeadingHi,
+          "topics.topic1Text": topic1Text, "topics.topic1TextHi": topic1TextHi,
+          "topics.topic2Heading": topic2Heading, "topics.topic2HeadingHi": topic2HeadingHi,
+          "topics.topic2Text": topic2Text, "topics.topic2TextHi": topic2TextHi,
+          "topics.topic3Heading": topic3Heading, "topics.topic3HeadingHi": topic3HeadingHi,
+          "topics.topic3Text": topic3Text, "topics.topic3TextHi": topic3TextHi,
+          "topics.whyHeading": whyHeading, "topics.whyHeadingHi": whyHeadingHi,
+          "topics.whyText": whyText, "topics.whyTextHi": whyTextHi,
+          "topics.whyButton": whyButton, "topics.whyButtonHi": whyButtonHi,
         },
       },
       { upsert: true, new: true }
@@ -417,7 +438,7 @@ app.post("/updateTopics", requireTenant, requireAdmin, async (req, res, next) =>
 app.post("/updateNewsletter", requireTenant, requireAdmin, async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
-    const { heading, description, checkboxLabel } = req.body;
+    const { heading, headingHi, description, descriptionHi, checkboxLabel, checkboxLabelHi } = req.body;
 
     await SiteContent.findOneAndUpdate(
       { tenantId },
@@ -425,8 +446,11 @@ app.post("/updateNewsletter", requireTenant, requireAdmin, async (req, res, next
         $set: {
           tenantId,
           "newsletter.heading": heading,
+          "newsletter.headingHi": headingHi,
           "newsletter.description": description,
+          "newsletter.descriptionHi": descriptionHi,
           "newsletter.checkboxLabel": checkboxLabel,
+          "newsletter.checkboxLabelHi": checkboxLabelHi,
         },
       },
       { upsert: true, new: true }
@@ -440,7 +464,7 @@ app.post("/updateNewsletter", requireTenant, requireAdmin, async (req, res, next
 app.post("/updateContact", requireTenant, requireAdmin, async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
-    const { email, address, phone } = req.body;
+    const { email, address, addressHi, phone } = req.body;
 
     await SiteContent.findOneAndUpdate(
       { tenantId },
@@ -449,6 +473,7 @@ app.post("/updateContact", requireTenant, requireAdmin, async (req, res, next) =
           tenantId,
           "contact.email": email,
           "contact.address": address,
+          "contact.addressHi": addressHi,
           "contact.phone": phone,
         },
       },

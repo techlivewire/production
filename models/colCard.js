@@ -2,16 +2,19 @@ const mongoose = require("mongoose");
 
 const colCardSchema = new mongoose.Schema({
   label: String,
+  labelHi: String,
   heading: String,
+  headingHi: String,
   description: String,
-  images: [String] ,  // store image path or URL
+  descriptionHi: String,
+  images: [String],
 
-  //tenant logic
-    tenantId:{
- type: mongoose.Schema.Types.ObjectId,
- ref:"Tenant",
- required: true, index: true
-}
+  tenantId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Tenant",
+    required: true,
+    index: true,
+  },
 });
 
-module.exports = mongoose.model("ColCard", colCardSchema);
+module.exports = mongoose.models.ColCard || mongoose.model("ColCard", colCardSchema);

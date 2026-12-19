@@ -2,18 +2,22 @@ const mongoose = require("mongoose");
 
 const titleSchema = new mongoose.Schema({
   title: String,
+  titleHi: String,
   subTitle: String,
+  subTitleHi: String,
   heroEyebrow: String,
+  heroEyebrowHi: String,
   heroUrl: String,
-  heroUrlText : String,
+  heroUrlText: String,
+  heroUrlTextHi: String,
   heroImage: String,
 
-  //tenant logic
-    tenantId:{
- type: mongoose.Schema.Types.ObjectId,
- ref:"Tenant",
- required: true, index: true
-}
+  tenantId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Tenant",
+    required: true,
+    index: true,
+  },
 });
 
-module.exports = mongoose.model("Title", titleSchema);
+module.exports = mongoose.models.Title || mongoose.model("Title", titleSchema);

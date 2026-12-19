@@ -24,9 +24,9 @@
 
       <ul class="gk-links">
         <li><a href="#parichay" data-hi="परिचय" data-en="About">परिचय</a></li>
-     
+        <li><a href="#parivar" data-hi="गुरुकुल परिवार" data-en="Gurukul Family">गुरुकुल परिवार</a></li>
         <li><a href="#facilities" data-hi="प्रशिक्षण और सुविधाएं" data-en="Facilities">प्रशिक्षण और सुविधाएं</a></li>
-        <li><a href="#vision" data-hi="दृष्टि और लक्ष्य" data-en="Vision & Goals">दृष्टि</a></li>
+        <li><a href="#vision" data-hi="दृष्टि और लक्ष्य" data-en="Vision & Goals">दृष्टि और लक्ष्य</a></li>
         <li><a href="/elibrary" data-hi="ई-लाइब्रेरी" data-en="eLibrary">ई-लाइब्रेरी</a></li>
         <li><a href="#contact" data-hi="संपर्क" data-en="Contact">संपर्क</a></li>
         <% if (userRole === 'admin') { %>
@@ -56,7 +56,7 @@
     <section
       id="home"
       class="gk-hero"
-      style="background-image: url('<%= gurukul.hero?.image || '/uploads/gurukul/hero-library.jpg' %>');"
+      style="background-image: url('<%= gurukul.hero?.image || '/images/gurukul/hero-library.jpg' %>');"
     >
       <div class="gk-hero-inner">
         <p
@@ -89,7 +89,7 @@
       <div class="gk-parichay-grid">
         <div class="gk-parichay-media">
           <img
-            src="<%= gurukul.parichay?.image || '/uploads/gurukul/parichay-group.png' %>"
+            src="<%= gurukul.parichay?.image || '/images/gurukul/parichay-group.png' %>"
             alt="<%= gurukul.parichay?.headingHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>"
             loading="lazy"
           />
@@ -144,7 +144,7 @@
           <% (gurukul.parivar?.cards || []).forEach((card) => { %>
             <a href="<%= card.link || '#facilities' %>" class="gk-parivar-card">
               <div class="gk-parivar-img">
-                <img src="<%= card.image || '/uploads/gurukul/card-placeholder.jpg' %>" alt="<%= card.titleHi || card.titleEn %>" loading="lazy" />
+                <img src="<%= card.image || '/images/gurukul/card-placeholder.jpg' %>" alt="<%= card.titleHi || card.titleEn %>" loading="lazy" />
               </div>
               <div
                 class="gk-parivar-caption"
@@ -170,7 +170,7 @@
           <% (gurukul.facilities?.cards || []).forEach((card) => { %>
             <article class="gk-facility-card">
               <div class="gk-facility-img">
-                <img src="<%= card.image || '/uploads/gurukul/card-placeholder.jpg' %>" alt="<%= card.titleHi || card.titleEn %>" loading="lazy" />
+                <img src="<%= card.image || '/images/gurukul/card-placeholder.jpg' %>" alt="<%= card.titleHi || card.titleEn %>" loading="lazy" />
               </div>
               <div class="gk-facility-body">
                 <h3
@@ -206,7 +206,7 @@
           <% (gurukul.vision?.cards || []).forEach((card) => { %>
             <article class="gk-vision-card">
               <div class="gk-vision-img">
-                <img src="<%= card.image || '/uploads/gurukul/card-placeholder.jpg' %>" alt="" loading="lazy" />
+                <img src="<%= card.image || '/images/gurukul/card-placeholder.jpg' %>" alt="" loading="lazy" />
               </div>
               <div
                 class="gk-vision-body"
@@ -224,7 +224,7 @@
       <div class="gk-objectives-grid">
         <div class="gk-objectives-media">
           <img
-            src="<%= gurukul.objectives?.image || '/uploads/gurukul/objectives-dining.jpg' %>"
+            src="<%= gurukul.objectives?.image || '/images/gurukul/objectives-dining.jpg' %>"
             alt="<%= gurukul.objectives?.headingHi || '' %>"
             loading="lazy"
           />
@@ -268,7 +268,7 @@
             <div class="gk-donate-details">
               <h2
                 data-hi="<%= gurukul.donate?.headingHi || 'दान करें' %>"
-                data-en="<%= gurukul.donate?.headingEn || 'Donate' %>"
+                data-en="<%= gurukul.donate?.headingEn || 'Donate (Dan Kare)' %>"
               ><%= gurukul.donate?.headingHi || 'दान करें' %></h2>
 
               <p
@@ -358,7 +358,7 @@
     <!-- 8. BOOKSHELF FOOTER BANNER -->
     <div class="gk-footer-banner">
       <img
-        src="<%= gurukul.contact?.bannerImage || '/uploads/gurukul/footer-bookshelf.jpg' %>"
+        src="<%= gurukul.contact?.bannerImage || '/images/gurukul/footer-bookshelf.jpg' %>"
         alt="Gurukul Library"
         loading="lazy"
       />
@@ -427,7 +427,7 @@
             <h2
               id="donateModalTitle"
               data-hi="<%= gurukul.donate?.headingHi || 'दान करें' %>"
-              data-en="<%= gurukul.donate?.headingEn || 'Donate' %>"
+              data-en="<%= gurukul.donate?.headingEn || 'Donate (Dan Kare)' %>"
             ><%= gurukul.donate?.headingHi || 'दान करें' %></h2>
             <p
               class="gk-donate-sub"

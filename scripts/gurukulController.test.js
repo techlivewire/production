@@ -24,7 +24,7 @@ if (!mongooseAvailable) {
   fakeSchema.Types = { ObjectId: String, Mixed: Object };
   const fakeModel = {
     findOne: () => ({ lean: async () => null }),
-    create: async (doc) => doc,
+    create: async (doc) => ({ _id: "65f1a2b3c4d5e6f7a8b9c0d2", ...doc }),
     findOneAndUpdate: async (f, u) => u,
   };
   Module._load = function (request, parent, isMain) {
@@ -81,7 +81,7 @@ test("Default Gurukul landing data matches PDF sections and ICICI Bank details",
   assert.equal(data.donate.accountNumber, "336101002236");
   assert.equal(data.donate.ifscCode, "ICIC0003361");
   assert.equal(data.donate.branch, "AJAY ENCLAVE SUBHASH NAGAR");
-  assert.equal(data.donate.qrImage, "/uploads/gurukul/donate-qr.png");
+  assert.equal(data.donate.qrImage, "/images/gurukul/donate-qr.png");
 
   // Contact details from PDF
   assert.equal(data.contact.phone, "+91-9818287125");
@@ -108,7 +108,7 @@ test("Default Gurukul landing data matches PDF sections and ICICI Bank details",
 test("gurukulController._internal.safeUrl blocks javascript: and data: URIs while preserving safe paths", () => {
   assert.equal(gurukulController._internal.safeUrl("javascript:alert(1)", "#safe"), "#safe");
   assert.equal(gurukulController._internal.safeUrl("data:text/html,<h1>x</h1>", "#safe"), "#safe");
-  assert.equal(gurukulController._internal.safeUrl("/uploads/gurukul/hero-library.jpg"), "/uploads/gurukul/hero-library.jpg");
+  assert.equal(gurukulController._internal.safeUrl("/images/gurukul/hero-library.jpg"), "/images/gurukul/hero-library.jpg");
   assert.equal(gurukulController._internal.safeUrl("#donate"), "#donate");
   assert.equal(gurukulController._internal.safeUrl("https://www.aryagurukultg.com/"), "https://www.aryagurukultg.com/");
 });
@@ -164,23 +164,23 @@ test("gurukulController.adminSave persists updated bank details, QR upload, and 
             titleEn: "Students",
             bodyHi: "विवरण",
             bodyEn: "Desc",
-            image: "/uploads/gurukul/parivar-vidyarthi.png",
+            image: "/images/gurukul/parivar-vidyarthi.png",
           },
         ]),
         facilityCardsJson: JSON.stringify([
           {
             titleHi: "योग कक्षा",
             titleEn: "Yoga Class",
-            image: "/uploads/gurukul/card-placeholder.jpg",
+            image: "/images/gurukul/card-placeholder.jpg",
           },
         ]),
         visionCardsJson: JSON.stringify([
-          { textHi: "दृष्टि 1", textEn: "Vision 1", image: "/uploads/gurukul/card-placeholder.jpg" },
+          { textHi: "दृष्टि 1", textEn: "Vision 1", image: "/images/gurukul/card-placeholder.jpg" },
         ]),
         objectivesJson: JSON.stringify([{ textHi: "उद्देश्य 1", textEn: "Objective 1" }]),
       },
       files: {
-        donateQrFile: [{ filename: "new-qr-123.png" }],
+        donateQrFile: [{ originalname: "new-qr-123.png", mimetype: "image/png", buffer: Buffer.from([1, 2, 3]) }],
       },
     };
     const res = createRes();
@@ -194,7 +194,7 @@ test("gurukulController.adminSave persists updated bank details, QR upload, and 
     assert.equal(capturedUpdate.update.$set.donate.accountName, "ARYA GURUKUL UPDATED");
     assert.equal(capturedUpdate.update.$set.donate.accountNumber, "999988887777");
     assert.equal(capturedUpdate.update.$set.donate.upiId, "aryagurukul@icici");
-    assert.equal(capturedUpdate.update.$set.donate.qrImage, "/uploads/new-qr-123.png");
+    assert.equal(capturedUpdate.update.$set.donate.qrImage, "/media/65f1a2b3c4d5e6f7a8b9c0d2");
     assert.equal(capturedUpdate.update.$set.parivar.cards.length, 1);
     assert.equal(capturedUpdate.update.$set.facilities.cards.length, 1);
     assert.equal(capturedUpdate.update.$set.objectives.items.length, 1);
@@ -204,15 +204,18 @@ test("gurukulController.adminSave persists updated bank details, QR upload, and 
   }
 });
 
-test("gurukulController.adminUploadImage returns uploaded URL and rejects missing file", () => {
+test("gurukulController.adminUploadImage returns permanent /media/:id URL and rejects missing file", async () => {
   const res1 = createRes();
-  gurukulController.adminUploadImage({ file: null }, res1);
+  await gurukulController.adminUploadImage({ file: null }, res1);
   assert.equal(res1.statusCode, 400);
 
   const res2 = createRes();
-  gurukulController.adminUploadImage({ file: { filename: "card-img-99.png" } }, res2);
+  await gurukulController.adminUploadImage(
+    { tenant: { _id: "t1" }, file: { originalname: "card-img-99.png", mimetype: "image/png", buffer: Buffer.from([1, 2, 3]) } },
+    res2
+  );
   assert.equal(res2.statusCode, 200);
-  assert.equal(res2.jsonBody.url, "/uploads/card-img-99.png");
+  assert.equal(res2.jsonBody.url, "/media/65f1a2b3c4d5e6f7a8b9c0d2");
 });
 
 test("EJS templates (gurukul/landing, admin/gurukul-editor, index) have valid markup & inline scripts", () => {
@@ -245,5 +248,49 @@ test("EJS templates (gurukul/landing, admin/gurukul-editor, index) have valid ma
       const sanitized = m[1].replace(/<%-[\s\S]*?%>/g, "[]").replace(/<%=[\s\S]*?%>/g, '""');
       new vm.Script(sanitized, { filename: `${rel}#script${i}` });
     });
+  }
+});
+
+test("gurukulController.adminSave preserves all existing images when only text is updated", async () => {
+  const origFindOne = GurukulLanding.findOne;
+  const origFindOneAndUpdate = GurukulLanding.findOneAndUpdate;
+  let captured = null;
+
+  try {
+    const existingDoc = gurukulController.getDefaultGurukulData("t-preserve");
+    GurukulLanding.findOne = () => ({ lean: async () => existingDoc });
+    GurukulLanding.findOneAndUpdate = async (filter, update) => {
+      captured = update.$set;
+      return update;
+    };
+
+    const req = {
+      tenant: { _id: "t-preserve" },
+      body: {
+        heroTitleHi: "नया शीर्षक",
+        heroImage: "   ",
+        parichayImage: "",
+        objectivesImage: "",
+        donateQrImage: "",
+        contactBannerImage: "",
+        familyCardsJson: JSON.stringify([{ titleHi: "नया विद्यार्थी", titleEn: "Updated Student", image: "" }]),
+      },
+      files: {},
+    };
+    const res = createRes();
+    await gurukulController.adminSave(req, res, (err) => {
+      throw err;
+    });
+
+    assert.equal(res.redirected, "/admin/gurukul?saved=1");
+    assert.equal(captured.hero.image, existingDoc.hero.image);
+    assert.equal(captured.parichay.image, existingDoc.parichay.image);
+    assert.equal(captured.objectives.image, existingDoc.objectives.image);
+    assert.equal(captured.donate.qrImage, existingDoc.donate.qrImage);
+    assert.equal(captured.contact.bannerImage, existingDoc.contact.bannerImage);
+    assert.equal(captured.parivar.cards[0].image, existingDoc.parivar.cards[0].image);
+  } finally {
+    GurukulLanding.findOne = origFindOne;
+    GurukulLanding.findOneAndUpdate = origFindOneAndUpdate;
   }
 });

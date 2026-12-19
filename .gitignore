@@ -19,7 +19,9 @@ node_modules/
 yarn.lock
 
 # ── User Uploads ─────────────────────────────────────────────
-public/uploads/
+public/uploads/*
+!public/uploads/gurukul/
+!public/uploads/gurukul/**
 uploads/
 docs/
 

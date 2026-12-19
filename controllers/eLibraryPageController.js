@@ -313,8 +313,11 @@ exports.adminSave = async (req, res, next) => {
 
   try {
     if (id) {
-      const existingPage = await ELibraryPage.findOne({ _id: id, tenantId: tid }).select('isHome').lean();
+      const existingPage = await ELibraryPage.findOne({ _id: id, tenantId: tid }).select('isHome hero.image').lean();
       if (!existingPage) return res.status(404).send('Page not found');
+      if (!payload.hero.image && existingPage.hero?.image) {
+        payload.hero.image = existingPage.hero.image;
+      }
       if (existingPage.isHome && !payload.isHome) {
         return renderEditorWithError(res, 400, {
           id,

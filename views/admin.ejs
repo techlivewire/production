@@ -2,352 +2,503 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Event Admin Panel</title>
+  <title>eLibrary Home CMS | Admin Panel</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/responsive-overrides.css" />
+  <link rel="stylesheet" href="/css/elibrary-pages-admin.css" />
+  <style>
+    .app { background: #f6f8f7; color: #111827; }
+    .app .sidebar { background: #144d39; color: #ffffff; }
+    .app .sidebar h2 { color: #ffffff; }
+    .app .sidebar nav a { color: #e2f1ea; }
+    .app .sidebar nav a:hover, .app .sidebar nav a.active { background: #ffffff; color: #144d39; font-weight: 700; }
+    .app .page-admin-main h1,
+    .app .page-admin-main h2,
+    .app .page-admin-main h3,
+    .app .page-admin-main h4 { color: #000000 !important; }
+    .admin-events-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .admin-events-table th, .admin-events-table td {
+      padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 13px; color: #111827;
+    }
+    .admin-events-table th { background: #f3f6f4; font-weight: 700; color: #000000; }
+    .preview-thumb { height: 54px; border-radius: 6px; border: 1px solid #dfe4dd; object-fit: cover; display: block; margin-top: 6px; }
+    .preview-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .section-submit { margin-top: 16px; display: flex; justify-content: flex-end; }
+  </style>
 </head>
 <body>
-
   <div class="app">
-
-    <!-- Sidebar -->
     <aside class="sidebar">
-      <h2>Admin Panel</h2>
-<%- include('partials/admin-nav') %>
-
+      <h2>Admin Dashboard</h2>
+      <%- include('partials/admin-nav') %>
     </aside>
 
-    <!-- Main -->
-    <main class="main">
-
-      <header class="header">
-        <h1>Event Dashboard</h1>
+    <main class="main page-admin-main">
+      <header class="page-admin-header">
+        <div>
+          <span class="eyebrow">ELIBRARY HOME CMS</span>
+          <h1>eLibrary Home &amp; Events Manager</h1>
+          <p>Edit all sections of <strong>/elibrary</strong> in English &amp; Hindi. Click <strong>🌐 EN → हिं</strong> on any Hindi input to auto-translate from English.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="secondary-btn" href="/elibrary" target="_blank" rel="noopener">View /elibrary ↗</a>
+          <a class="primary-btn" href="/admin/gurukul">Gurukul Home Manager</a>
+        </div>
       </header>
 
-      <!-- Add Event -->
-      <section class="card">
-        <h2>Add New Event</h2>
-        <form method="POST" action="/addEvent">
-          <div class="grid">
-            <input type="text"  name="title"    placeholder="Event Title"    required />
-            <input type="text"  name="artists"  placeholder="Artists / Acts" required />
-            <input type="date"  name="date"                                  required />
-            <input type="time"  name="time"                                  required />
-            <input type="text"  name="location" placeholder="Location"       required />
-          </div>
-          <button type="submit">Add Event</button>
-        </form>
-      </section>
+      <div class="page-editor-form">
 
-      <!-- Events List -->
-      <section class="card">
-        <h2>All Events</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Event</th>
-              <th>Artists</th>
-              <th>Location</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% if (events.length === 0) { %>
-              <tr><td colspan="5">No events found</td></tr>
-            <% } %>
-            <% events.forEach(event => { %>
-              <tr>
-                <td><%= event.date.toDateString() %><br><small><%= event.time %></small></td>
-                <td><%= event.title %></td>
-                <td><%= event.artists %></td>
-                <td><%= event.location %></td>
-                <td>
-                  <a href="/editEvent/<%= event._id %>"><button type="button">Edit</button></a>
-                  <form method="POST" action="/deleteEvent/<%= event._id %>" onsubmit="return confirm('Delete this event?')">
-                    <button type="submit">Delete</button>
-                  </form>
-                </td>
-              </tr>
-            <% }) %>
-          </tbody>
-        </table>
-      </section>
+        <!-- 1. HERO SECTION -->
+        <section class="editor-panel">
+          <h2>Hero Section (/elibrary)</h2>
+          <form action="/updateTitle" method="POST" enctype="multipart/form-data">
+            <div class="form-grid">
+              <label>Hero Eyebrow (English)
+                <input type="text" name="heroEyebrow" value="<%= titles?.heroEyebrow || '' %>" placeholder="Hero Eyebrow Text">
+              </label>
+              <label>Hero Eyebrow (Hindi)
+                <input type="text" name="heroEyebrowHi" data-translate-from="heroEyebrow" value="<%= titles?.heroEyebrowHi || '' %>" placeholder="हीरो परिचय (हिन्दी)">
+              </label>
 
-      <!-- Theme -->
-      <div class="card">
-        <h2>Public Site Theme</h2>
-        <form action="/updateColor" method="POST">
-          <div class="grid">
-            <h4>Primary Color</h4>
-            <input type="color" name="primary"   value="<%= colors?.primary   || '#009344' %>">
-            <h4>Secondary Color</h4>
-            <input type="color" name="secondary" value="<%= colors?.secondary || '#006635' %>">
-            <h4>Other Color</h4>
-            <input type="color" name="other"     value="<%= colors?.other     || '#f6a623' %>">
-          </div>
-          <button type="submit">Update Public Theme</button>
-        </form>
-      </div>
+              <label>Hero Title (English)
+                <input type="text" name="title" value="<%= titles?.title || '' %>" placeholder="Hero Title">
+              </label>
+              <label>Hero Title (Hindi)
+                <input type="text" name="titleHi" data-translate-from="title" value="<%= titles?.titleHi || '' %>" placeholder="मुख्य शीर्षक (हिन्दी)">
+              </label>
 
-      <!-- Title -->
-      <div class="card">
-        <h2>Public Site Title</h2>
-        <form action="/updateTitle" method="POST" enctype="multipart/form-data">
-          <div class="grid">
-            <h3>Hero Title</h3>
-            <input type="text" name="title"       value="<%= titles?.title       || '' %>" placeholder="Hero-Title">
-            <h3>Hero Sub Title</h3>
-            <input type="text" name="subTitle"    value="<%= titles?.subTitle    || '' %>" placeholder="Hero-Sub-Title">
-            <h3>Hero Eyebrow</h3>
-            <input type="text" name="heroEyebrow" value="<%= titles?.heroEyebrow || '' %>" placeholder="Hero Eyebrow Text">
-            <h3>Hero URL</h3>
-            <input type="text" name="heroUrl"     value="<%= titles?.heroUrl     || '' %>" placeholder="Hero URL">
-            <h3>Hero URL Text</h3>
-            <input type="text" name="heroUrlText" value="<%= titles?.heroUrlText || '' %>" placeholder="Hero URL Text">
-            <h3>Hero Image</h3>
-            <!-- <input type="file" name="image" accept="image/*"> -->
+              <label>Hero Subtitle (English)
+                <input type="text" name="subTitle" value="<%= titles?.subTitle || '' %>" placeholder="Hero Sub Title">
+              </label>
+              <label>Hero Subtitle (Hindi)
+                <input type="text" name="subTitleHi" data-translate-from="subTitle" value="<%= titles?.subTitleHi || '' %>" placeholder="उपशीर्षक (हिन्दी)">
+              </label>
 
-            <% if (titles?.image) { %>
-  <img src="<%= titles.image %>" style="height:50px;border-radius:6px;margin-bottom:.5rem;display:block">
-  <small style="color:#888;font-size:.75rem">Current image — upload new to replace</small>
-<% } %>
-<input type="file" name="image" accept="image/*">
+              <label>Hero Button Text (English)
+                <input type="text" name="heroUrlText" value="<%= titles?.heroUrlText || '' %>" placeholder="Explore Library">
+              </label>
+              <label>Hero Button Text (Hindi)
+                <input type="text" name="heroUrlTextHi" data-translate-from="heroUrlText" value="<%= titles?.heroUrlTextHi || '' %>" placeholder="पुस्तकालय देखें">
+              </label>
 
-
-          </div>
-          <button type="submit">Update Page Title</button>
-        </form>
-      </div>
-
-
-<!-- favicon and title -->
-      <div class="card">
-  <h2>Update Site Metadata</h2>
-  <form action="/updateSiteMeta" method="POST" enctype="multipart/form-data">
-    <div class="grid">
-      <% if (siteMeta?.favicon) { %>
-        <img src="<%= siteMeta.favicon %>" style="height:32px;width:32px;border-radius:6px;margin-bottom:.5rem;display:block">
-        <small style="color:#888;font-size:.75rem">Current favicon — upload new to replace</small>
-      <% } %>
-      <input type="file" name="favicon" accept="image/*,.ico">
-
-      <input type="text" name="pageTitle" value="<%= siteMeta?.pageTitle || '' %>" placeholder="Page Title">
-    </div>
-    <button type="submit">Update Metadata</button>
-  </form>
-</div>
-
-      <!-- Logo -->
-        <div class="card">
-          <h2>Update Logo</h2>
-          <form action="/updateLogo" method="POST" enctype="multipart/form-data">
-            <div class="grid">
-              <!-- <input type="file" name="image" accept="image/*"> -->
-
-              <% if (logo?.image) { %>
-    <img src="<%= logo.image %>" style="height:50px;border-radius:6px;margin-bottom:.5rem;display:block">
-    <small style="color:#888;font-size:.75rem">Current image — upload new to replace</small>
-  <% } %>
-  <input type="file" name="image" accept="image/*">
-
-
-              <input type="text" name="logoTextTop"    value="<%= logo?.logoTextTop    || '' %>" placeholder="Top Text">
-              <input type="text" name="logoTextBottom" value="<%= logo?.logoTextBottom || '' %>" placeholder="Bottom Text">
+              <label>Hero Button URL
+                <input type="text" name="heroUrl" value="<%= titles?.heroUrl || '' %>" placeholder="/elibrary/search">
+              </label>
+              <label>Hero Background Image (leave blank to keep current)
+                <input type="file" name="image" accept="image/*">
+                <% if (titles?.heroImage) { %>
+                  <img src="<%= titles.heroImage %>" alt="Current Hero" class="preview-thumb">
+                <% } %>
+              </label>
             </div>
-            <button type="submit">Update Logo</button>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Hero Section</button>
+            </div>
           </form>
-        </div>
+        </section>
 
-      <!-- Col Card -->
-      <div class="card">
-        <h2>Col Card Section</h2>
-        <form action="/updateColCard" method="POST" enctype="multipart/form-data">
-          <div class="grid">
-            <input type="text" name="label"       value="<%= colCard?.label       || '' %>" placeholder="Label"       required>
-            <input type="text" name="heading"     value="<%= colCard?.heading     || '' %>" placeholder="Heading"     required>
-            <input type="text" name="description" value="<%= colCard?.description || '' %>" placeholder="Description" required>
-            <!-- <input type="file" name="images" multiple accept="image/*"> -->
-             <% if (colCard?.images?.length) { %>
-  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem">
-    <% colCard.images.forEach(img => { %>
-      <img src="<%= img %>" style="height:50px;border-radius:6px">
-    <% }) %>
-  </div>
-  <small style="color:#888;font-size:.75rem">Current images — upload new to replace</small>
-<% } %>
-<input type="file" name="images" multiple accept="image/*">
-          </div>
-          <button type="submit">Update Section</button>
-        </form>
+        <!-- 2. SITE METADATA & THEME -->
+        <section class="editor-panel">
+          <h2>Site Metadata &amp; Theme</h2>
+          <form action="/updateSiteMeta" method="POST" enctype="multipart/form-data" style="margin-bottom:22px;">
+            <div class="form-grid">
+              <label>Browser Page Title
+                <input type="text" name="pageTitle" value="<%= siteMeta?.pageTitle || '' %>" placeholder="Page Title">
+              </label>
+              <label>Favicon (leave blank to keep current)
+                <input type="file" name="favicon" accept="image/*,.ico">
+                <% if (siteMeta?.favicon) { %>
+                  <img src="<%= siteMeta.favicon %>" alt="Favicon" style="height:32px;width:32px;border-radius:6px;margin-top:6px;">
+                <% } %>
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Metadata</button>
+            </div>
+          </form>
+
+          <form action="/updateColor" method="POST">
+            <div class="form-grid">
+              <label>Primary Color
+                <input type="color" name="primary" value="<%= colors?.primary || '#009344' %>">
+              </label>
+              <label>Secondary Color
+                <input type="color" name="secondary" value="<%= colors?.secondary || '#006635' %>">
+              </label>
+              <label>Accent / Other Color
+                <input type="color" name="other" value="<%= colors?.other || '#f6a623' %>">
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Public Theme</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 3. LOGO -->
+        <section class="editor-panel">
+          <h2>Navbar Logo</h2>
+          <form action="/updateLogo" method="POST" enctype="multipart/form-data">
+            <div class="form-grid">
+              <label>Top Text (English)
+                <input type="text" name="logoTextTop" value="<%= logo?.logoTextTop || '' %>" placeholder="Top Text">
+              </label>
+              <label>Top Text (Hindi)
+                <input type="text" name="logoTextTopHi" data-translate-from="logoTextTop" value="<%= logo?.logoTextTopHi || '' %>" placeholder="शीर्ष टेक्स्ट (हिन्दी)">
+              </label>
+
+              <label>Bottom Text (English)
+                <input type="text" name="logoTextBottom" value="<%= logo?.logoTextBottom || '' %>" placeholder="Bottom Text">
+              </label>
+              <label>Bottom Text (Hindi)
+                <input type="text" name="logoTextBottomHi" data-translate-from="logoTextBottom" value="<%= logo?.logoTextBottomHi || '' %>" placeholder="निचला टेक्स्ट (हिन्दी)">
+              </label>
+
+              <label class="full">Logo Image (leave blank to keep current)
+                <input type="file" name="image" accept="image/*">
+                <% if (logo?.image) { %>
+                  <img src="<%= logo.image %>" alt="Logo" class="preview-thumb">
+                <% } %>
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Logo</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 4. COL CARD SECTION -->
+        <section class="editor-panel">
+          <h2>Feature Card Section</h2>
+          <form action="/updateColCard" method="POST" enctype="multipart/form-data">
+            <div class="form-grid">
+              <label>Label (English)
+                <input type="text" name="label" value="<%= colCard?.label || '' %>" placeholder="Label" required>
+              </label>
+              <label>Label (Hindi)
+                <input type="text" name="labelHi" data-translate-from="label" value="<%= colCard?.labelHi || '' %>" placeholder="लेबल (हिन्दी)">
+              </label>
+
+              <label>Heading (English)
+                <input type="text" name="heading" value="<%= colCard?.heading || '' %>" placeholder="Heading" required>
+              </label>
+              <label>Heading (Hindi)
+                <input type="text" name="headingHi" data-translate-from="heading" value="<%= colCard?.headingHi || '' %>" placeholder="शीर्षक (हिन्दी)">
+              </label>
+
+              <label>Description (English)
+                <textarea name="description" rows="3" placeholder="Description" required><%= colCard?.description || '' %></textarea>
+              </label>
+              <label>Description (Hindi)
+                <textarea name="descriptionHi" rows="3" data-translate-from="description" placeholder="विवरण (हिन्दी)"><%= colCard?.descriptionHi || '' %></textarea>
+              </label>
+
+              <label class="full">Card Images (leave blank to keep current)
+                <input type="file" name="images" multiple accept="image/*">
+                <% if (colCard?.images?.length) { %>
+                  <div class="preview-row">
+                    <% colCard.images.forEach(img => { %>
+                      <img src="<%= img %>" alt="Col card" class="preview-thumb">
+                    <% }) %>
+                  </div>
+                <% } %>
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Feature Card</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 5. VIDEO & ABOUT SECTION -->
+        <section class="editor-panel">
+          <h2>Video Section</h2>
+          <form action="/updateVideo" method="POST">
+            <div class="form-grid">
+              <label class="full">YouTube Embed URL
+                <input type="text" name="videoUrl" value="<%= video?.videoUrl || '' %>" placeholder="https://www.youtube.com/embed/...">
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Video</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="editor-panel">
+          <h2>About Section</h2>
+          <form action="/updateAbout" method="POST" enctype="multipart/form-data">
+            <div class="form-grid">
+              <label>About Title (English)
+                <input type="text" name="title" value="<%= about?.title || '' %>" placeholder="About Title" required>
+              </label>
+              <label>About Title (Hindi)
+                <input type="text" name="titleHi" data-translate-from="title" value="<%= about?.titleHi || '' %>" placeholder="हमारे बारे में (हिन्दी)">
+              </label>
+
+              <label>About Description (English)
+                <textarea name="description" rows="4" placeholder="About Description" required><%= about?.description || '' %></textarea>
+              </label>
+              <label>About Description (Hindi)
+                <textarea name="descriptionHi" rows="4" data-translate-from="description" placeholder="विवरण (हिन्दी)"><%= about?.descriptionHi || '' %></textarea>
+              </label>
+
+              <label class="full">About Images (leave blank to keep current)
+                <input type="file" name="images" multiple accept="image/*">
+                <% if (about?.images?.length) { %>
+                  <div class="preview-row">
+                    <% about.images.forEach(img => { %>
+                      <img src="<%= img %>" alt="About" class="preview-thumb">
+                    <% }) %>
+                  </div>
+                <% } %>
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update About</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 6. DEAL SECTION -->
+        <section class="editor-panel">
+          <h2>Deal / Highlights Section</h2>
+          <form action="/updateDeal" method="POST">
+            <div class="form-grid">
+              <label>Section Label (English)
+                <input type="text" name="label" value="<%= siteContent?.deal?.label || '' %>">
+              </label>
+              <label>Section Label (Hindi)
+                <input type="text" name="labelHi" data-translate-from="label" value="<%= siteContent?.deal?.labelHi || '' %>">
+              </label>
+
+              <label>Pill 1 (English)
+                <input type="text" name="pill1" value="<%= siteContent?.deal?.pill1 || '' %>">
+              </label>
+              <label>Pill 1 (Hindi)
+                <input type="text" name="pill1Hi" data-translate-from="pill1" value="<%= siteContent?.deal?.pill1Hi || '' %>">
+              </label>
+
+              <label>Pill 2 (English)
+                <input type="text" name="pill2" value="<%= siteContent?.deal?.pill2 || '' %>">
+              </label>
+              <label>Pill 2 (Hindi)
+                <input type="text" name="pill2Hi" data-translate-from="pill2" value="<%= siteContent?.deal?.pill2Hi || '' %>">
+              </label>
+
+              <label>Title (English)
+                <input type="text" name="title" value="<%= siteContent?.deal?.title || '' %>">
+              </label>
+              <label>Title (Hindi)
+                <input type="text" name="titleHi" data-translate-from="title" value="<%= siteContent?.deal?.titleHi || '' %>">
+              </label>
+
+              <label>Button Text (English)
+                <input type="text" name="buttonText" value="<%= siteContent?.deal?.buttonText || '' %>">
+              </label>
+              <label>Button Text (Hindi)
+                <input type="text" name="buttonTextHi" data-translate-from="buttonText" value="<%= siteContent?.deal?.buttonTextHi || '' %>">
+              </label>
+
+              <% for (let i = 1; i <= 4; i++) { %>
+                <label>Card <%= i %> Heading (English)
+                  <input type="text" name="card<%= i %>Heading" value="<%= siteContent?.deal?.['card' + i + 'Heading'] || '' %>">
+                </label>
+                <label>Card <%= i %> Heading (Hindi)
+                  <input type="text" name="card<%= i %>HeadingHi" data-translate-from="card<%= i %>Heading" value="<%= siteContent?.deal?.['card' + i + 'HeadingHi'] || '' %>">
+                </label>
+                <label>Card <%= i %> Text (English)
+                  <textarea name="card<%= i %>Text" rows="2"><%= siteContent?.deal?.['card' + i + 'Text'] || '' %></textarea>
+                </label>
+                <label>Card <%= i %> Text (Hindi)
+                  <textarea name="card<%= i %>TextHi" rows="2" data-translate-from="card<%= i %>Text"><%= siteContent?.deal?.['card' + i + 'TextHi'] || '' %></textarea>
+                </label>
+              <% } %>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Deal Section</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 7. TOPICS SECTION -->
+        <section class="editor-panel">
+          <h2>Topics &amp; Why Choose Us</h2>
+          <form action="/updateTopics" method="POST">
+            <div class="form-grid">
+              <label>Section Label (English)
+                <input type="text" name="label" value="<%= siteContent?.topics?.label || '' %>">
+              </label>
+              <label>Section Label (Hindi)
+                <input type="text" name="labelHi" data-translate-from="label" value="<%= siteContent?.topics?.labelHi || '' %>">
+              </label>
+
+              <label>Heading (English)
+                <input type="text" name="heading" value="<%= siteContent?.topics?.heading || '' %>">
+              </label>
+              <label>Heading (Hindi)
+                <input type="text" name="headingHi" data-translate-from="heading" value="<%= siteContent?.topics?.headingHi || '' %>">
+              </label>
+
+              <% for (let i = 1; i <= 3; i++) { %>
+                <label>Topic <%= i %> Heading (English)
+                  <input type="text" name="topic<%= i %>Heading" value="<%= siteContent?.topics?.['topic' + i + 'Heading'] || '' %>">
+                </label>
+                <label>Topic <%= i %> Heading (Hindi)
+                  <input type="text" name="topic<%= i %>HeadingHi" data-translate-from="topic<%= i %>Heading" value="<%= siteContent?.topics?.['topic' + i + 'HeadingHi'] || '' %>">
+                </label>
+                <label>Topic <%= i %> Text (English)
+                  <textarea name="topic<%= i %>Text" rows="2"><%= siteContent?.topics?.['topic' + i + 'Text'] || '' %></textarea>
+                </label>
+                <label>Topic <%= i %> Text (Hindi)
+                  <textarea name="topic<%= i %>TextHi" rows="2" data-translate-from="topic<%= i %>Text"><%= siteContent?.topics?.['topic' + i + 'TextHi'] || '' %></textarea>
+                </label>
+              <% } %>
+
+              <label>Why Choose Us Heading (English)
+                <input type="text" name="whyHeading" value="<%= siteContent?.topics?.whyHeading || '' %>">
+              </label>
+              <label>Why Choose Us Heading (Hindi)
+                <input type="text" name="whyHeadingHi" data-translate-from="whyHeading" value="<%= siteContent?.topics?.whyHeadingHi || '' %>">
+              </label>
+
+              <label>Why Choose Us Text (English)
+                <textarea name="whyText" rows="3"><%= siteContent?.topics?.whyText || '' %></textarea>
+              </label>
+              <label>Why Choose Us Text (Hindi)
+                <textarea name="whyTextHi" rows="3" data-translate-from="whyText"><%= siteContent?.topics?.whyTextHi || '' %></textarea>
+              </label>
+
+              <label>Why Button Text (English)
+                <input type="text" name="whyButton" value="<%= siteContent?.topics?.whyButton || '' %>">
+              </label>
+              <label>Why Button Text (Hindi)
+                <input type="text" name="whyButtonHi" data-translate-from="whyButton" value="<%= siteContent?.topics?.whyButtonHi || '' %>">
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Topics Section</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 8. NEWSLETTER & CONTACT -->
+        <section class="editor-panel">
+          <h2>Newsletter &amp; Contact</h2>
+          <form action="/updateNewsletter" method="POST" style="margin-bottom:22px;">
+            <div class="form-grid">
+              <label>Newsletter Heading (English)
+                <input type="text" name="heading" value="<%= siteContent?.newsletter?.heading || '' %>">
+              </label>
+              <label>Newsletter Heading (Hindi)
+                <input type="text" name="headingHi" data-translate-from="heading" value="<%= siteContent?.newsletter?.headingHi || '' %>">
+              </label>
+
+              <label>Newsletter Description (English)
+                <textarea name="description" rows="2"><%= siteContent?.newsletter?.description || '' %></textarea>
+              </label>
+              <label>Newsletter Description (Hindi)
+                <textarea name="descriptionHi" rows="2" data-translate-from="description"><%= siteContent?.newsletter?.descriptionHi || '' %></textarea>
+              </label>
+
+              <label>Checkbox Label (English)
+                <input type="text" name="checkboxLabel" value="<%= siteContent?.newsletter?.checkboxLabel || '' %>">
+              </label>
+              <label>Checkbox Label (Hindi)
+                <input type="text" name="checkboxLabelHi" data-translate-from="checkboxLabel" value="<%= siteContent?.newsletter?.checkboxLabelHi || '' %>">
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Newsletter</button>
+            </div>
+          </form>
+
+          <form action="/updateContact" method="POST">
+            <div class="form-grid">
+              <label>Email
+                <input type="email" name="email" value="<%= siteContent?.contact?.email || '' %>">
+              </label>
+              <label>Phone
+                <input type="text" name="phone" value="<%= siteContent?.contact?.phone || '' %>">
+              </label>
+              <label>Address (English)
+                <input type="text" name="address" value="<%= siteContent?.contact?.address || '' %>">
+              </label>
+              <label>Address (Hindi)
+                <input type="text" name="addressHi" data-translate-from="address" value="<%= siteContent?.contact?.addressHi || '' %>">
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Update Contact</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 9. EVENTS -->
+        <section class="editor-panel">
+          <h2>Add New Event</h2>
+          <form method="POST" action="/addEvent" style="margin-bottom:22px;">
+            <div class="form-grid">
+              <label>Event Title
+                <input type="text" name="title" placeholder="Event Title" required />
+              </label>
+              <label>Artists / Speakers
+                <input type="text" name="artists" placeholder="Artists / Acts" required />
+              </label>
+              <label>Date
+                <input type="date" name="date" required />
+              </label>
+              <label>Time
+                <input type="time" name="time" required />
+              </label>
+              <label class="full">Location
+                <input type="text" name="location" placeholder="Location" required />
+              </label>
+            </div>
+            <div class="section-submit">
+              <button type="submit" class="primary-btn">Add Event</button>
+            </div>
+          </form>
+
+          <h2>All Events</h2>
+          <table class="admin-events-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Event</th>
+                <th>Artists</th>
+                <th>Location</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (!events || events.length === 0) { %>
+                <tr><td colspan="5">No events found</td></tr>
+              <% } else { %>
+                <% events.forEach(event => { %>
+                  <tr>
+                    <td><%= event.date.toDateString() %><br><small><%= event.time %></small></td>
+                    <td><%= event.title %></td>
+                    <td><%= event.artists %></td>
+                    <td><%= event.location %></td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <a href="/editEvent/<%= event._id %>" class="secondary-btn small">Edit</a>
+                      <form method="POST" action="/deleteEvent/<%= event._id %>" onsubmit="return confirm('Delete this event?')" style="margin:0;">
+                        <button type="submit" class="danger-btn small">Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </section>
+
       </div>
-
-      <!-- Video -->
-      <div class="card">
-        <h2>Update Video</h2>
-        <form action="/updateVideo" method="POST">
-          <input type="text" name="videoUrl" value="<%= video?.videoUrl || '' %>" placeholder="Paste YouTube embed URL">
-          <button type="submit">Update Video</button>
-        </form>
-      </div>
-
-      <!-- About -->
-      <div class="card">
-        <h2>Update About Section</h2>
-        <form action="/updateAbout" method="POST" enctype="multipart/form-data">
-          <div class="grid">
-            <input type="text" name="title"       value="<%= about?.title       || '' %>" placeholder="About Title"       required>
-            <input type="text" name="description" value="<%= about?.description || '' %>" placeholder="About Description" required>
-            <!-- <input type="file" name="images" multiple accept="image/*"> -->
-
-            <% if (about?.images?.length) { %>
-  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem">
-    <% about.images.forEach(img => { %>
-      <img src="<%= img %>" style="height:50px;border-radius:6px">
-    <% }) %>
-  </div>
-  <small style="color:#888;font-size:.75rem">Current images — upload new to replace</small>
-<% } %>
-<input type="file" name="images" multiple accept="image/*">
-          </div>
-          <button type="submit">Update About</button>
-        </form>
-      </div>
-
-
-
-
-            <!-- ── Deal Section ─────────────────────────────────────────────────── -->
-      <div class="card">
-        <h2>Deal Section</h2>
-        <form action="/updateDeal" method="POST">
-          <div class="grid">
-            <h3>Section Label</h3>
-            <input type="text" name="label" value="<%= siteContent?.deal?.label || '' %>" placeholder="e.g. Circular Economy">
-
-            <h3>Pill 1</h3>
-            <input type="text" name="pill1" value="<%= siteContent?.deal?.pill1 || '' %>" placeholder="Pill 1 text">
-
-            <h3>Pill 2</h3>
-            <input type="text" name="pill2" value="<%= siteContent?.deal?.pill2 || '' %>" placeholder="Pill 2 text">
-
-            <h3>Title</h3>
-            <input type="text" name="title" value="<%= siteContent?.deal?.title || '' %>" placeholder="e.g. The Deal">
-
-            <h3>Button Text</h3>
-            <input type="text" name="buttonText" value="<%= siteContent?.deal?.buttonText || '' %>" placeholder="Button text">
-
-            <h3>Card 1 Heading</h3>
-            <input type="text" name="card1Heading" value="<%= siteContent?.deal?.card1Heading || '' %>">
-            <h3>Card 1 Text</h3>
-            <input type="text" name="card1Text" value="<%= siteContent?.deal?.card1Text || '' %>">
-
-            <h3>Card 2 Heading</h3>
-            <input type="text" name="card2Heading" value="<%= siteContent?.deal?.card2Heading || '' %>">
-            <h3>Card 2 Text</h3>
-            <input type="text" name="card2Text" value="<%= siteContent?.deal?.card2Text || '' %>">
-
-            <h3>Card 3 Heading</h3>
-            <input type="text" name="card3Heading" value="<%= siteContent?.deal?.card3Heading || '' %>">
-            <h3>Card 3 Text</h3>
-            <input type="text" name="card3Text" value="<%= siteContent?.deal?.card3Text || '' %>">
-
-            <h3>Card 4 Heading</h3>
-            <input type="text" name="card4Heading" value="<%= siteContent?.deal?.card4Heading || '' %>">
-            <h3>Card 4 Text</h3>
-            <input type="text" name="card4Text" value="<%= siteContent?.deal?.card4Text || '' %>">
-          </div>
-          <button type="submit">Update Deal Section</button>
-        </form>
-      </div>
-
-      <!-- ── Topics Section ───────────────────────────────────────────────── -->
-      <div class="card">
-        <h2>Topics Section</h2>
-        <form action="/updateTopics" method="POST">
-          <div class="grid">
-            <h3>Label</h3>
-            <input type="text" name="label" value="<%= siteContent?.topics?.label || '' %>">
-            <h3>Heading</h3>
-            <input type="text" name="heading" value="<%= siteContent?.topics?.heading || '' %>">
-
-            <h3>Topic 1 Heading</h3>
-            <input type="text" name="topic1Heading" value="<%= siteContent?.topics?.topic1Heading || '' %>">
-            <h3>Topic 1 Text</h3>
-            <input type="text" name="topic1Text" value="<%= siteContent?.topics?.topic1Text || '' %>">
-
-            <h3>Topic 2 Heading</h3>
-            <input type="text" name="topic2Heading" value="<%= siteContent?.topics?.topic2Heading || '' %>">
-            <h3>Topic 2 Text</h3>
-            <input type="text" name="topic2Text" value="<%= siteContent?.topics?.topic2Text || '' %>">
-
-            <h3>Topic 3 Heading</h3>
-            <input type="text" name="topic3Heading" value="<%= siteContent?.topics?.topic3Heading || '' %>">
-            <h3>Topic 3 Text</h3>
-            <input type="text" name="topic3Text" value="<%= siteContent?.topics?.topic3Text || '' %>">
-
-            <h3>Why Choose Us Heading</h3>
-            <input type="text" name="whyHeading" value="<%= siteContent?.topics?.whyHeading || '' %>">
-            <h3>Why Choose Us Text</h3>
-            <input type="text" name="whyText" value="<%= siteContent?.topics?.whyText || '' %>">
-            <h3>Why Choose Us Button</h3>
-            <input type="text" name="whyButton" value="<%= siteContent?.topics?.whyButton || '' %>">
-          </div>
-          <button type="submit">Update Topics Section</button>
-        </form>
-      </div>
-
-      <!-- ── Newsletter ────────────────────────────────────────────────────── -->
-      <div class="card">
-        <h2>Newsletter Section</h2>
-        <form action="/updateNewsletter" method="POST">
-          <div class="grid">
-            <h3>Heading</h3>
-            <input type="text" name="heading" value="<%= siteContent?.newsletter?.heading || '' %>">
-            <h3>Description</h3>
-            <input type="text" name="description" value="<%= siteContent?.newsletter?.description || '' %>">
-            <h3>Checkbox Label</h3>
-            <input type="text" name="checkboxLabel" value="<%= siteContent?.newsletter?.checkboxLabel || '' %>">
-          </div>
-          <button type="submit">Update Newsletter</button>
-        </form>
-      </div>
-
-      <!-- ── Contact ───────────────────────────────────────────────────────── -->
-      <div class="card">
-        <h2>Contact Details</h2>
-        <form action="/updateContact" method="POST">
-          <div class="grid">
-            <h3>Email</h3>
-            <input type="text" name="email" value="<%= siteContent?.contact?.email || '' %>" placeholder="info@example.com">
-            <h3>Address</h3>
-            <input type="text" name="address" value="<%= siteContent?.contact?.address || '' %>" placeholder="City, Country">
-            <h3>Phone</h3>
-            <input type="text" name="phone" value="<%= siteContent?.contact?.phone || '' %>" placeholder="+44 0000 000000">
-          </div>
-          <button type="submit">Update Contact</button>
-        </form>
-      </div>
-
-
-<!-- this is moved to new sectin, in sidebar of the same page  -->
-<!-- <div class="card">
-  <h2>Manage Pages</h2>
-  <form action="/updatePage" method="POST">
-    <select name="name">
-      <option value="privacy">Privacy Policy</option>
-      <option value="terms">Terms & Conditions</option>
-    </select>
-    <textarea name="content" rows="10" placeholder="Enter full HTML content..." required style="width:100%;margin-top:.75rem;padding:.5rem;font-family:monospace;font-size:.82rem"></textarea>
-    <button type="submit" style="margin-top:.75rem">Save Page</button>
-  </form>
-</div> -->
-
-
-
     </main>
   </div>
 
+  <script src="/js/admin-translate.js"></script>
 </body>
 </html>

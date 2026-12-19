@@ -58,19 +58,19 @@
           <h2>1. Hero Section</h2>
           <div class="form-grid">
             <label>Eyebrow (Hindi)
-              <input name="heroEyebrowHi" value="<%= gurukul.hero?.eyebrowHi || '' %>">
+              <input name="heroEyebrowHi" data-translate-from="heroEyebrowEn" value="<%= gurukul.hero?.eyebrowHi || '' %>">
             </label>
             <label>Eyebrow (English)
               <input name="heroEyebrowEn" value="<%= gurukul.hero?.eyebrowEn || '' %>">
             </label>
             <label>Main Heading (Hindi)
-              <input name="heroTitleHi" required value="<%= gurukul.hero?.titleHi || '' %>">
+              <input name="heroTitleHi" data-translate-from="heroTitleEn" required value="<%= gurukul.hero?.titleHi || '' %>">
             </label>
             <label>Main Heading (English)
               <input name="heroTitleEn" value="<%= gurukul.hero?.titleEn || '' %>">
             </label>
             <label>Button Text (Hindi)
-              <input name="heroButtonTextHi" value="<%= gurukul.hero?.buttonTextHi || '' %>">
+              <input name="heroButtonTextHi" data-translate-from="heroButtonTextEn" value="<%= gurukul.hero?.buttonTextHi || '' %>">
             </label>
             <label>Button Text (English)
               <input name="heroButtonTextEn" value="<%= gurukul.hero?.buttonTextEn || '' %>">
@@ -93,25 +93,25 @@
           <h2>2. परिचय (Introduction / About)</h2>
           <div class="form-grid">
             <label>Kicker (Hindi)
-              <input name="parichayEyebrowHi" value="<%= gurukul.parichay?.eyebrowHi || '' %>">
+              <input name="parichayEyebrowHi" data-translate-from="parichayEyebrowEn" value="<%= gurukul.parichay?.eyebrowHi || '' %>">
             </label>
             <label>Kicker (English)
               <input name="parichayEyebrowEn" value="<%= gurukul.parichay?.eyebrowEn || '' %>">
             </label>
             <label>Heading (Hindi)
-              <input name="parichayHeadingHi" value="<%= gurukul.parichay?.headingHi || '' %>">
+              <input name="parichayHeadingHi" data-translate-from="parichayHeadingEn" value="<%= gurukul.parichay?.headingHi || '' %>">
             </label>
             <label>Heading (English)
               <input name="parichayHeadingEn" value="<%= gurukul.parichay?.headingEn || '' %>">
             </label>
             <label class="full">Description (Hindi)
-              <textarea name="parichayBodyHi" rows="5"><%= gurukul.parichay?.bodyHi || '' %></textarea>
+              <textarea name="parichayBodyHi" data-translate-from="parichayBodyEn" rows="5"><%= gurukul.parichay?.bodyHi || '' %></textarea>
             </label>
             <label class="full">Description (English)
               <textarea name="parichayBodyEn" rows="5"><%= gurukul.parichay?.bodyEn || '' %></textarea>
             </label>
             <label>Link Text (Hindi)
-              <input name="parichayLinkTextHi" value="<%= gurukul.parichay?.linkTextHi || '' %>">
+              <input name="parichayLinkTextHi" data-translate-from="parichayLinkTextEn" value="<%= gurukul.parichay?.linkTextHi || '' %>">
             </label>
             <label>Link Text (English)
               <input name="parichayLinkTextEn" value="<%= gurukul.parichay?.linkTextEn || '' %>">
@@ -140,13 +140,13 @@
           </div>
           <div class="form-grid" style="margin-bottom:16px;">
             <label>Section Heading (Hindi)
-              <input name="parivarHeadingHi" value="<%= gurukul.parivar?.headingHi || '' %>">
+              <input name="parivarHeadingHi" data-translate-from="parivarHeadingEn" value="<%= gurukul.parivar?.headingHi || '' %>">
             </label>
             <label>Section Heading (English)
               <input name="parivarHeadingEn" value="<%= gurukul.parivar?.headingEn || '' %>">
             </label>
             <label>Subtitle (Hindi)
-              <input name="parivarSubtitleHi" value="<%= gurukul.parivar?.subtitleHi || '' %>">
+              <input name="parivarSubtitleHi" data-translate-from="parivarSubtitleEn" value="<%= gurukul.parivar?.subtitleHi || '' %>">
             </label>
             <label>Subtitle (English)
               <input name="parivarSubtitleEn" value="<%= gurukul.parivar?.subtitleEn || '' %>">
@@ -167,7 +167,7 @@
           </div>
           <div class="form-grid" style="margin-bottom:16px;">
             <label>Section Heading (Hindi)
-              <input name="facilitiesHeadingHi" value="<%= gurukul.facilities?.headingHi || '' %>">
+              <input name="facilitiesHeadingHi" data-translate-from="facilitiesHeadingEn" value="<%= gurukul.facilities?.headingHi || '' %>">
             </label>
             <label>Section Heading (English)
               <input name="facilitiesHeadingEn" value="<%= gurukul.facilities?.headingEn || '' %>">
@@ -188,13 +188,13 @@
           </div>
           <div class="form-grid" style="margin-bottom:16px;">
             <label>Section Heading (Hindi)
-              <input name="visionHeadingHi" value="<%= gurukul.vision?.headingHi || '' %>">
+              <input name="visionHeadingHi" data-translate-from="visionHeadingEn" value="<%= gurukul.vision?.headingHi || '' %>">
             </label>
             <label>Section Heading (English)
               <input name="visionHeadingEn" value="<%= gurukul.vision?.headingEn || '' %>">
             </label>
             <label>Subtitle (Hindi)
-              <input name="visionSubtitleHi" value="<%= gurukul.vision?.subtitleHi || '' %>">
+              <input name="visionSubtitleHi" data-translate-from="visionSubtitleEn" value="<%= gurukul.vision?.subtitleHi || '' %>">
             </label>
             <label>Subtitle (English)
               <input name="visionSubtitleEn" value="<%= gurukul.vision?.subtitleEn || '' %>">
@@ -215,13 +215,13 @@
           </div>
           <div class="form-grid" style="margin-bottom:16px;">
             <label>Heading (Hindi)
-              <input name="objectivesHeadingHi" value="<%= gurukul.objectives?.headingHi || '' %>">
+              <input name="objectivesHeadingHi" data-translate-from="objectivesHeadingEn" value="<%= gurukul.objectives?.headingHi || '' %>">
             </label>
             <label>Heading (English)
               <input name="objectivesHeadingEn" value="<%= gurukul.objectives?.headingEn || '' %>">
             </label>
             <label>Link Text (Hindi)
-              <input name="objectivesLinkTextHi" value="<%= gurukul.objectives?.linkTextHi || '' %>">
+              <input name="objectivesLinkTextHi" data-translate-from="objectivesLinkTextEn" value="<%= gurukul.objectives?.linkTextHi || '' %>">
             </label>
             <label>Link Text (English)
               <input name="objectivesLinkTextEn" value="<%= gurukul.objectives?.linkTextEn || '' %>">
@@ -250,13 +250,13 @@
               Show "दान करें / Donate" button, modal, and bank details section
             </label>
             <label>Heading (Hindi)
-              <input name="donateHeadingHi" value="<%= gurukul.donate?.headingHi || '' %>">
+              <input name="donateHeadingHi" data-translate-from="donateHeadingEn" value="<%= gurukul.donate?.headingHi || '' %>">
             </label>
             <label>Heading (English)
               <input name="donateHeadingEn" value="<%= gurukul.donate?.headingEn || '' %>">
             </label>
             <label>Appeal Subtitle (Hindi)
-              <textarea name="donateSubtitleHi" rows="2"><%= gurukul.donate?.subtitleHi || '' %></textarea>
+              <textarea name="donateSubtitleHi" data-translate-from="donateSubtitleEn" rows="2"><%= gurukul.donate?.subtitleHi || '' %></textarea>
             </label>
             <label>Appeal Subtitle (English)
               <textarea name="donateSubtitleEn" rows="2"><%= gurukul.donate?.subtitleEn || '' %></textarea>
@@ -280,7 +280,7 @@
               <input name="donateUpiId" value="<%= gurukul.donate?.upiId || '' %>" placeholder="example@icici">
             </label>
             <label>Footer Note (Hindi)
-              <textarea name="donateNoteHi" rows="2"><%= gurukul.donate?.noteHi || '' %></textarea>
+              <textarea name="donateNoteHi" data-translate-from="donateNoteEn" rows="2"><%= gurukul.donate?.noteHi || '' %></textarea>
             </label>
             <label>Footer Note (English)
               <textarea name="donateNoteEn" rows="2"><%= gurukul.donate?.noteEn || '' %></textarea>
@@ -300,13 +300,13 @@
           <h2>8. Contact Information &amp; Footer Banner</h2>
           <div class="form-grid">
             <label>Contact Heading (Hindi)
-              <input name="contactHeadingHi" value="<%= gurukul.contact?.headingHi || '' %>">
+              <input name="contactHeadingHi" data-translate-from="contactHeadingEn" value="<%= gurukul.contact?.headingHi || '' %>">
             </label>
             <label>Contact Heading (English)
               <input name="contactHeadingEn" value="<%= gurukul.contact?.headingEn || '' %>">
             </label>
             <label>Contact Subtitle (Hindi)
-              <input name="contactSubtitleHi" value="<%= gurukul.contact?.subtitleHi || '' %>">
+              <input name="contactSubtitleHi" data-translate-from="contactSubtitleEn" value="<%= gurukul.contact?.subtitleHi || '' %>">
             </label>
             <label>Contact Subtitle (English)
               <input name="contactSubtitleEn" value="<%= gurukul.contact?.subtitleEn || '' %>">
@@ -318,7 +318,7 @@
               <input name="contactEmail" value="<%= gurukul.contact?.email || '' %>">
             </label>
             <label>Mailing Address (Hindi)
-              <input name="contactAddressHi" value="<%= gurukul.contact?.addressHi || '' %>">
+              <input name="contactAddressHi" data-translate-from="contactAddressEn" value="<%= gurukul.contact?.addressHi || '' %>">
             </label>
             <label>Mailing Address (English)
               <input name="contactAddressEn" value="<%= gurukul.contact?.addressEn || '' %>">
@@ -341,6 +341,7 @@
     </main>
   </div>
 
+  <script src="/js/admin-translate.js"></script>
   <script>
     const escapeJsonForScript = (v) => v;
     let familyCards = <%- JSON.stringify(gurukul.parivar?.cards || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
@@ -358,16 +359,27 @@
     function makeField(label, value, onChange, multiline = false) {
       const wrap = document.createElement('label');
       wrap.className = 'builder-field';
+      const capRow = document.createElement('span');
+      capRow.className = 'translate-label-row';
       const cap = document.createElement('span');
       cap.textContent = label;
-      wrap.appendChild(cap);
+      capRow.appendChild(cap);
+      wrap.appendChild(capRow);
       const ctrl = document.createElement(multiline ? 'textarea' : 'input');
       if (multiline) ctrl.rows = 3;
       else ctrl.type = 'text';
       ctrl.value = value || '';
       ctrl.addEventListener('input', () => { onChange(ctrl.value); syncAll(); });
       wrap.appendChild(ctrl);
+      wrap._ctrl = ctrl;
+      wrap._capRow = capRow;
       return wrap;
+    }
+
+    function attachCardTranslate(enWrap, hiWrap) {
+      if (!window.AdminTranslator || !enWrap?._ctrl || !hiWrap?._ctrl || !hiWrap?._capRow) return;
+      const btn = window.AdminTranslator.createTranslateButton(enWrap._ctrl, hiWrap._ctrl);
+      hiWrap._capRow.appendChild(btn);
     }
 
     function makeImageField(label, value, onChange) {
@@ -460,8 +472,11 @@
         box.appendChild(makeCardBar(`Family Card ${i + 1}: ${c.titleHi || c.titleEn || ''}`, familyCards, i, renderFamily));
         const fields = document.createElement('div');
         fields.className = 'builder-fields';
-        fields.appendChild(makeField('Title (Hindi)', c.titleHi, v => c.titleHi = v));
-        fields.appendChild(makeField('Title (English)', c.titleEn, v => c.titleEn = v));
+        const hiTitle = makeField('Title (Hindi)', c.titleHi, v => c.titleHi = v);
+        const enTitle = makeField('Title (English)', c.titleEn, v => c.titleEn = v);
+        attachCardTranslate(enTitle, hiTitle);
+        fields.appendChild(enTitle);
+        fields.appendChild(hiTitle);
         fields.appendChild(makeImageField('Photo', c.image, v => c.image = v));
         fields.appendChild(makeField('Link URL', c.link, v => c.link = v));
         box.appendChild(fields);
@@ -479,10 +494,16 @@
         box.appendChild(makeCardBar(`Facility ${i + 1}: ${c.titleHi || c.titleEn || ''}`, facilityCards, i, renderFacilities));
         const fields = document.createElement('div');
         fields.className = 'builder-fields';
-        fields.appendChild(makeField('Title (Hindi)', c.titleHi, v => c.titleHi = v));
-        fields.appendChild(makeField('Title (English)', c.titleEn, v => c.titleEn = v));
-        fields.appendChild(makeField('Description (Hindi)', c.descriptionHi, v => c.descriptionHi = v, true));
-        fields.appendChild(makeField('Description (English)', c.descriptionEn, v => c.descriptionEn = v, true));
+        const hiTitle = makeField('Title (Hindi)', c.titleHi, v => c.titleHi = v);
+        const enTitle = makeField('Title (English)', c.titleEn, v => c.titleEn = v);
+        attachCardTranslate(enTitle, hiTitle);
+        fields.appendChild(enTitle);
+        fields.appendChild(hiTitle);
+        const hiDesc = makeField('Description (Hindi)', c.descriptionHi, v => c.descriptionHi = v, true);
+        const enDesc = makeField('Description (English)', c.descriptionEn, v => c.descriptionEn = v, true);
+        attachCardTranslate(enDesc, hiDesc);
+        fields.appendChild(enDesc);
+        fields.appendChild(hiDesc);
         fields.appendChild(makeImageField('Card Image', c.image, v => c.image = v));
         box.appendChild(fields);
         root.appendChild(box);
@@ -499,8 +520,11 @@
         box.appendChild(makeCardBar(`Vision Card ${i + 1}`, visionCards, i, renderVision));
         const fields = document.createElement('div');
         fields.className = 'builder-fields';
-        fields.appendChild(makeField('Text (Hindi)', c.textHi, v => c.textHi = v, true));
-        fields.appendChild(makeField('Text (English)', c.textEn, v => c.textEn = v, true));
+        const hiTxt = makeField('Text (Hindi)', c.textHi, v => c.textHi = v, true);
+        const enTxt = makeField('Text (English)', c.textEn, v => c.textEn = v, true);
+        attachCardTranslate(enTxt, hiTxt);
+        fields.appendChild(enTxt);
+        fields.appendChild(hiTxt);
         fields.appendChild(makeImageField('Card Image', c.image, v => c.image = v));
         box.appendChild(fields);
         root.appendChild(box);
@@ -517,8 +541,11 @@
         box.appendChild(makeCardBar(`Objective ${i + 1}`, objectiveItems, i, renderObjectives));
         const fields = document.createElement('div');
         fields.className = 'builder-fields';
-        fields.appendChild(makeField('Objective (Hindi)', item.textHi, v => item.textHi = v));
-        fields.appendChild(makeField('Objective (English)', item.textEn, v => item.textEn = v));
+        const hiObj = makeField('Objective (Hindi)', item.textHi, v => item.textHi = v);
+        const enObj = makeField('Objective (English)', item.textEn, v => item.textEn = v);
+        attachCardTranslate(enObj, hiObj);
+        fields.appendChild(enObj);
+        fields.appendChild(hiObj);
         box.appendChild(fields);
         root.appendChild(box);
       });
@@ -526,15 +553,15 @@
     }
 
     document.getElementById('addFamilyCard').addEventListener('click', () => {
-      familyCards.push({ titleHi: 'नया कार्ड', titleEn: 'New Card', image: '/uploads/gurukul/card-placeholder.jpg', link: '#facilities' });
+      familyCards.push({ titleHi: 'नया कार्ड', titleEn: 'New Card', image: '/images/gurukul/card-placeholder.jpg', link: '#facilities' });
       renderFamily();
     });
     document.getElementById('addFacilityCard').addEventListener('click', () => {
-      facilityCards.push({ titleHi: 'नई सुविधा', titleEn: 'New Facility', descriptionHi: '', descriptionEn: '', image: '/uploads/gurukul/card-placeholder.jpg' });
+      facilityCards.push({ titleHi: 'नई सुविधा', titleEn: 'New Facility', descriptionHi: '', descriptionEn: '', image: '/images/gurukul/card-placeholder.jpg' });
       renderFacilities();
     });
     document.getElementById('addVisionCard').addEventListener('click', () => {
-      visionCards.push({ textHi: '', textEn: '', image: '/uploads/gurukul/card-placeholder.jpg' });
+      visionCards.push({ textHi: '', textEn: '', image: '/images/gurukul/card-placeholder.jpg' });
       renderVision();
     });
     document.getElementById('addObjectiveItem').addEventListener('click', () => {

@@ -40,11 +40,9 @@ function uniqueFilename(originalname) {
   return `${Date.now()}-${suffix}${ext}`;
 }
 
-// Default upload middleware for public CMS images (logo, favicon, hero, colCard, about)
-const imageStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, PUBLIC_UPLOAD_DIR),
-  filename: (req, file, cb) => cb(null, uniqueFilename(file.originalname)),
-});
+// Memory storage for CMS images — persisted permanently in MongoDB (UploadedMedia)
+// so uploaded images NEVER vanish on cloud redeploys or container restarts.
+const imageStorage = multer.memoryStorage();
 
 const upload = multer({
   storage: imageStorage,

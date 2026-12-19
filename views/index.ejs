@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title><%= siteMeta?.pageTitle || "SBU" %></title>
+  <title><%= siteMeta?.pageTitle || "SBU eLibrary" %></title>
 
   <!-- Favicon -->
   <link rel="icon" href="<%= siteMeta?.favicon || '/favicon.png' %>" type="image/png" />
   <link rel="shortcut icon" href="<%= siteMeta?.favicon || '/favicon.png' %>" type="image/png" />
 
-  <!-- Google Font -->
+  <!-- Google Fonts (Latin + Devanagari) -->
   <link
-    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -35,6 +35,51 @@
       --secondary: <%= colors.secondary %>;
       --other: <%= colors.other %>;
     }
+
+    body {
+      font-family: "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif;
+    }
+
+    /* Language Toggle Pill (matches Gurukul main landing page) */
+    .elib-lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .elib-lang-btn {
+      border: 0;
+      background: transparent;
+      color: #1f2937;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      line-height: 1.2;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .elib-lang-btn.active {
+      background: var(--primary, #009344);
+      color: #ffffff;
+    }
+
+    /* Hide Google Translate floating top banner cleanly */
+    #google_translate_element,
+    .goog-te-banner-frame,
+    iframe.goog-te-banner-frame,
+    .skiptranslate > iframe {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+    }
+    body {
+      top: 0 !important;
+    }
   </style>
 
   <!-- Stylesheets -->
@@ -43,489 +88,500 @@
   <link rel="stylesheet" href="/css/navbar.css" />
   <link rel="stylesheet" href="/css/responsive-overrides.css" />
 </head>
-<script>
- <% siteContent = siteContent || {}; siteContent.deal = siteContent.deal || {}; siteContent.topics = siteContent.topics || {}; siteContent.newsletter = siteContent.newsletter || {}; siteContent.contact = siteContent.contact || {}; %> 
-</script>
-  <body>
-    <div class="page">
+<%
+  siteContent = siteContent || {};
+  siteContent.deal = siteContent.deal || {};
+  siteContent.topics = siteContent.topics || {};
+  siteContent.newsletter = siteContent.newsletter || {};
+  siteContent.contact = siteContent.contact || {};
+%>
+<body>
+  <div id="google_translate_element" aria-hidden="true"></div>
+  <div class="page">
 
-      <!-- NAVBAR -->
-       <header class="navbar" id="mainNavbar">
-  <div class="navbar-inner">
+    <!-- NAVBAR -->
+    <header class="navbar" id="mainNavbar">
+      <div class="navbar-inner">
 
-    <!-- Logo -->
-    <a href="/" class="nav-logo">
-       <img src="<%= logo.image %>" alt="SBU" class = "logo-img">
-      <div class="logo-text">
-        <span><%= logo.logoTextTop %></span>
-        <span><%= logo.logoTextBottom %></span>
-      </div>
-    </a>
-
-    <!-- Desktop links -->
-    <ul class="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="#info">Info</a></li>
-      <li><a href="#events">Events</a></li>
-     <li><a href="/elibrary/search">Browse Library</a></li>
-      <li><a href="/contact">Contact</a></li>
-      <% if (userRole === "admin") { %>
-  
-
-  <!-- <li> <a href="/admin">Admin</a> </li> -->
-
-<% } %>
-    </ul>
-
-
-    <% if (currentUser) { %>
-
-
-  <!-- <span>👤 <%= currentUserName %></span> -->
-  <!-- <a href="/logout" class = "logout">Logout</a> -->
-
-<% } else { %>
-  <a href="/signup" class = "signupLogin" >Register</a>
-<% } %>
-
-
-
-
-    <!-- Hamburger (mobile only) -->
-    <button class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation menu" aria-controls="navDrawer" aria-expanded="false">☰</button>
-
-  </div>
-</header>
-
-<!-- Mobile drawer -->
-<div class="nav-drawer" id="navDrawer" aria-hidden="true">
-  <div class="nav-drawer-inner">
-    <a href="/">Home</a>
-    <a href="#info">Info</a>
-    <a href="#events">Events</a>
-    <a href="/elibrary/search">Browse Library</a>
-    <a href="/contact">Contact</a>
-    <% if (userRole === "admin") { %>
-   <a href="/admin">Admin</a>
-<% } %>
-    
-    <% if (currentUser) { %>
-  <a href="/logout" class = "logout">Logout</a>
-<% } else { %>
-  <span>
-      <a href="/signup" class = "signupLogin">Sign-Up/Login</a>
-
-
-  </span>
-
-<% } %>
-  </div>
-</div>
-
-  
-
-      <!-- HERO -->
-      <section
-        id="home"
-        class="hero"
-        style="<% if (titles && titles.heroImage) { %>background-image: linear-gradient(110deg, rgba(11, 27, 22, 0.78) 0%, rgba(11, 27, 22, 0.52) 55%, rgba(11, 27, 22, 0.30) 100%), url('<%= titles.heroImage %>');<% } %>"
-      >
-        <div class="hero-inner">
-          <div class="hero-content">
-            <div class="hero-eyebrow"><%= titles.heroEyebrow %></div>
-            <h1 class="hero-title-main"><%= titles.title %></h1>
-            <div class="hero-subtitle"><%= titles.subTitle %></div>
-
-            <% if (titles.heroUrl || titles.heroUrlText) { %>
-              <div class="hero-url">
-                <a href="<%= titles.heroUrl || '/elibrary/search' %>" target="_blank" rel="noopener noreferrer"><%= titles.heroUrlText || 'Explore Library' %></a>
-              </div>
-            <% } %>
+        <!-- Logo -->
+        <a href="/" class="nav-logo">
+          <img src="<%= logo.image %>" alt="SBU" class="logo-img">
+          <div class="logo-text">
+            <span data-en="<%= logo.logoTextTop || '' %>" data-hi="<%= logo.logoTextTopHi || logo.logoTextTop || '' %>"><%= logo.logoTextTop %></span>
+            <span data-en="<%= logo.logoTextBottom || '' %>" data-hi="<%= logo.logoTextBottomHi || logo.logoTextBottom || '' %>"><%= logo.logoTextBottom %></span>
           </div>
-        </div>
-      </section>
+        </a>
 
-      <!-- UPCOMING EVENTS -->
-    <section id="events" class="section section-gray">
-  <div class="wrapper">
-    <div class="two-column">
-
-      <!-- LEFT: COL CARD -->
-      <div class="col-card">
-
-        <div class="col-header">
-          <div class="megaphone-icon">
-            <i class="fa-solid fa-bullhorn"></i>
-          </div>
-
-          <span class="label-pill">
-            <%= colCard?.label || "Circular Economy" %>
-          </span>
-        </div>
-
-        <h2 class="col-heading">
-          <%= colCard?.heading || "WHO'S COMING TO TOWN?" %>
-        </h2>
-
-        <p class="col-description">
-          <%= colCard?.description || "Stay updated with our latest events" %>
-        </p>
-
-        <!-- IMAGE / CAROUSEL -->
-        <div class="col-card-illustration">
-
-          <% if (colCard?.images && colCard.images.length > 0) { %>
-
-            <div id="colCardCarousel" class="carousel slide">
-
-              <div class="carousel-inner">
-
-                <% colCard.images.forEach((img, index) => { %>
-                  <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                    <img src="<%= img %>" alt="col-card image" class="col-img">
-                  </div>
-                <% }) %>
-
-              </div>
-
-              <% if (colCard.images.length > 1) { %>
-                <button class="carousel-control-prev" type="button" data-bs-target="#colCardCarousel" data-bs-slide="prev">
-                  <span class="carousel-control-prev-icon custom-arrow"></span>
-                </button>
-
-                <button class="carousel-control-next" type="button" data-bs-target="#colCardCarousel" data-bs-slide="next">
-                  <span class="carousel-control-next-icon custom-arrow"></span>
-                </button>
-              <% } %>
-
-            </div>
-
-          <% } else { %>
-
-            <div class="placeholder">
-              No image available
-            </div>
-
+        <!-- Desktop links -->
+        <ul class="nav-links">
+          <li><a href="/" data-en="Home" data-hi="मुख्य पृष्ठ">Home</a></li>
+          <li><a href="#info" data-en="Info" data-hi="जानकारी">Info</a></li>
+          <li><a href="#events" data-en="Events" data-hi="कार्यक्रम">Events</a></li>
+          <li><a href="/elibrary/search" data-en="Browse Library" data-hi="पुस्तकालय खोजें">Browse Library</a></li>
+          <li><a href="/contact" data-en="Contact" data-hi="संपर्क">Contact</a></li>
+          <% if (userRole === "admin") { %>
+            <li><a href="/admin" data-en="Admin" data-hi="एडमिन">Admin</a></li>
           <% } %>
+        </ul>
 
+        <!-- Language Switcher (Hindi / English) -->
+        <div class="elib-lang-toggle notranslate" role="group" aria-label="Language switcher">
+          <button type="button" class="elib-lang-btn" data-lang-btn="hi">हिन्दी</button>
+          <button type="button" class="elib-lang-btn active" data-lang-btn="en">English</button>
         </div>
 
-      </div>
-
-      <!-- RIGHT: EVENTS PANEL -->
-      <div class="events-panel">
-
-        <div class="events-header">
-          <h3>Upcoming Acts</h3>
-          <span class="events-sub">WHO'S COMING TO TOWN?</span>
-        </div>
-
-        <div class="events-list">
-
-          <% if (!events || events.length === 0) { %>
-
-            <div class="empty-state">
-              No upcoming events
-            </div>
-
-          <% } else { %>
-
-            <% events.forEach(event => { %>
-
-              <div class="event-row">
-
-                <div class="event-info">
-
-                  <div class="event-date">
-                    <%= event.date.toDateString() %> • <%= event.time %>
-                  </div>
-
-                  <div class="event-title">
-                    <%= event.title %>
-                  </div>
-
-                  <div class="event-meta">
-                    <span><strong>Speakers:</strong> <%= event.artists %></span>
-                    <span><strong>Location:</strong> <%= event.location %></span>
-                  </div>
-
-                </div>
-
-                <button class="btn-light" style="color:black">Buy Tickets</button>
-
-              </div>
-
-            <% }) %>
-
-          <% } %>
-
-        </div>
-
-
-        <button class="btn-light btn-block btn-end" style = "color:black">See All Events</button>
-
-      </div>
-
-    </div>
-  </div>
-</section>
-
-      <!-- VIDEO -->
-      <section class="video-section" id="info">
-        <div class="video-frame">
-          <!-- <div class="video-placeholder">
-            Video Placeholder (YouTube embed here)
-          </div> -->
-          <div class="video-placeholder">
-  <% if (video?.videoUrl) { %>
-    <iframe 
-      width="100%" 
-      height="100%" 
-      src="<%= video.videoUrl %>" 
-      frameborder="0" 
-      allowfullscreen>
-    </iframe>
-  <% } else { %>
-    <p>No video available</p>
-  <% } %>
-</div>
-        </div>
-      </section>
-
-      <!-- ABOUT / GREEN CONSORTIUM -->
-<section class="about-section">
-  <div class="wrapper">
-    <div class="about-grid">
-
-      <!-- LEFT: CAROUSEL -->
-      <div class="about-photo">
-
-        <% if (about?.images && about.images.length > 0) { %>
-
-          <div id="aboutCarousel" class="carousel slide">
-
-            <div class="carousel-inner">
-
-              <% about.images.forEach((img, index) => { %>
-                <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                  <img src="<%= img %>" 
-                       class="d-block w-100"
-                       style="height:260px; object-fit:cover;">
-                </div>
-              <% }) %>
-
-            </div>
-
-            <button class="carousel-control-prev" type="button" data-bs-target="#aboutCarousel" data-bs-slide="prev">
-              <span class="carousel-control-prev-icon"></span>
-            </button>
-
-            <button class="carousel-control-next" type="button" data-bs-target="#aboutCarousel" data-bs-slide="next">
-              <span class="carousel-control-next-icon"></span>
-            </button>
-
-          </div>
-
-        <% } else { %>
-
-          <div class="placeholder">No images available</div>
-
+        <% if (!currentUser) { %>
+          <a href="/signup" class="signupLogin" data-en="Register" data-hi="पंजीकरण">Register</a>
         <% } %>
 
+        <!-- Hamburger (mobile only) -->
+        <button class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation menu" aria-controls="navDrawer" aria-expanded="false">☰</button>
+
       </div>
+    </header>
 
-      <!-- RIGHT: TEXT -->
-      <div class="about-card">
-        <h3><%= about?.title || "ABOUT US" %></h3>
-        <p><%= about?.description || "No description available" %></p>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-
-      <!-- THE DEAL -->
-      <section class="deal-section">
-        <div class="deal-inner">
-          <div class="deal-header">
-            <div class="deal-megaphone">
-              <i class="fa-solid fa-bullhorn"></i>
-            </div>
-<div class="deal-label"><%= siteContent?.deal?.label || 'Circular Economy' %></div>            <div class="deal-pills">
-    <span class="deal-pill"><%= siteContent?.deal?.pill1 || 'Everything you need' %></span>
-<span class="deal-pill"><%= siteContent?.deal?.pill2 || 'To know' %></span>
-
-            </div>
-<h2 class="deal-title"><%= siteContent?.deal?.title || 'The Deal' %></h2>          </div>
-
-          <div class="deal-grid">
-            <div class="deal-card">
-              <h4><%= siteContent.deal.card1Heading %></h4>
-              <p><%= siteContent.deal.card1Text %></p>
-            </div>
-            <div class="deal-card">
-              <h4><%= siteContent.deal.card2Heading %></h4>
-              <p><%= siteContent.deal.card2Text %></p>
-            </div>
-            <div class="deal-card">
-              <h4><%= siteContent.deal.card3Heading %></h4>
-              <p><%= siteContent.deal.card3Text %></p>
-            </div>
-            <div class="deal-card">
-              <h4><%= siteContent.deal.card4Heading %></h4>
-              <p><%= siteContent.deal.card4Text %></p>
-            </div>
-          </div>
-
-          <button class="btn-ghost"><%= siteContent.deal.buttonText %></button>
+    <!-- Mobile drawer -->
+    <div class="nav-drawer" id="navDrawer" aria-hidden="true">
+      <div class="nav-drawer-inner">
+        <div class="elib-lang-toggle notranslate" role="group" aria-label="Language switcher" style="margin-bottom:0.75rem;align-self:flex-start;">
+          <button type="button" class="elib-lang-btn" data-lang-btn="hi">हिन्दी</button>
+          <button type="button" class="elib-lang-btn active" data-lang-btn="en">English</button>
         </div>
-      </section>
+        <a href="/" data-en="Home" data-hi="मुख्य पृष्ठ">Home</a>
+        <a href="#info" data-en="Info" data-hi="जानकारी">Info</a>
+        <a href="#events" data-en="Events" data-hi="कार्यक्रम">Events</a>
+        <a href="/elibrary/search" data-en="Browse Library" data-hi="पुस्तकालय खोजें">Browse Library</a>
+        <a href="/contact" data-en="Contact" data-hi="संपर्क">Contact</a>
+        <% if (userRole === "admin") { %>
+          <a href="/admin" data-en="Admin" data-hi="एडमिन">Admin</a>
+        <% } %>
 
-
-
-
-      <!-- TOPICS + WHY CHOOSE US + NEWSLETTER + CONTACT -->
-             <section class="topics-section" id="contact">
-        <div class="topics-inner">
-          <div class="topics-grid">
-            <div class="topics-cards">
-              <div class="topics-label"><%= siteContent.topics.label %></div>
-              <h3 class="topics-heading"><%= siteContent.topics.heading %></h3>
-
-              <div class="topics-columns">
-                <div class="topic-card">
-                  <h5><%= siteContent.topics.topic1Heading %></h5>
-                  <p><%= siteContent.topics.topic1Text %></p>
-                  <span>Explore</span>
-                </div>
-                <div class="topic-card">
-                  <h5><%= siteContent.topics.topic2Heading %></h5>
-                  <p><%= siteContent.topics.topic2Text %></p>
-                  <span>Explore</span>
-                </div>
-                <div class="topic-card">
-                  <h5><%= siteContent.topics.topic3Heading %></h5>
-                  <p><%= siteContent.topics.topic3Text %></p>
-                  <span>Explore</span>
-                </div>
-              </div>
-            </div>
-
-            <aside class="why-card">
-              <h3><%= siteContent.topics.whyHeading %></h3>
-              <p><%= siteContent.topics.whyText %></p>
-              <button class="btn-see-topics"><%= siteContent.topics.whyButton %></button>
-            </aside>
-          </div>
-
-          <div class="bottom-grid">
-            <div class="newsletter-card" id="newsletter">
-              <h3><%= siteContent.newsletter.heading %></h3>
-              <p><%= siteContent.newsletter.description %></p>
-              <% const newsletterMessages = {
-                success: "You are now subscribed to the newsletter.",
-                already: "This email address is already subscribed.",
-                invalid: "Please enter a valid email address.",
-                consent: "Please confirm that you want to receive the newsletter."
-              }; %>
-              <% if (newsletterStatus && newsletterMessages[newsletterStatus]) { %>
-                <p class="newsletter-feedback <%= newsletterStatus === 'success' || newsletterStatus === 'already' ? 'is-success' : 'is-error' %>" role="status"><%= newsletterMessages[newsletterStatus] %></p>
-              <% } %>
-              <form class="newsletter-form" method="POST" action="/newsletter/subscribe">
-                <div class="newsletter-consent">
-                  <input type="checkbox" id="newsletter-check" name="consent" value="yes" required />
-                  <label for="newsletter-check"><%= siteContent.newsletter.checkboxLabel %></label>
-                </div>
-                <input type="email" name="email" placeholder="Email*" autocomplete="email" required maxlength="254" />
-                <div class="newsletter-honeypot" aria-hidden="true">
-                  <label for="newsletter-website-confirm">Leave this field empty</label>
-                  <input id="newsletter-website-confirm" type="text" name="websiteConfirm" tabindex="-1" autocomplete="off" />
-                </div>
-                <button type="submit">Subscribe now</button>
-              </form>
-            </div>
-
-            <div class="contact-card">
-              <h3>Questions? Contact</h3>
-              <div class="contact-line">
-                <div class="contact-label">Email</div>
-                <div><%= siteContent.contact.email %></div>
-              </div>
-              <div class="contact-line">
-                <div class="contact-label">Address</div>
-                <div><%= siteContent.contact.address %></div>
-              </div>
-              <div class="contact-line">
-                <div class="contact-label">Phone</div>
-                <div><%= siteContent.contact.phone %></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-<ul class="admin-logout-btn">
-  <% if (currentUser) { %>
-  <li><a href="/logout" class = "logout">Logout</a></li>
-  <%}%>
-  <% if (userRole === "admin") { %>
-  
-
-  <li> <a href="/admin" class="admin">Admin</a> </li>
-
-<% } %>
-  
-</ul>
-
-      <footer>
-        <div class="wrapper">
-          <span> 
-          <a href="/privacy">
-
-          &copy; 2025 Sustainable Business Union. Privacy Policy
-            </a>
+        <% if (currentUser) { %>
+          <a href="/logout" class="logout" data-en="Logout" data-hi="लॉग आउट">Logout</a>
+        <% } else { %>
+          <span>
+            <a href="/signup" class="signupLogin" data-en="Sign-Up/Login" data-hi="साइन-अप / लॉगिन">Sign-Up/Login</a>
           </span>
-          
-          <span><a href="/terms">Terms & Conditions</a></span>
-        </div>
-      </footer>
-      <footer>
-
+        <% } %>
+      </div>
     </div>
 
+    <!-- HERO -->
+    <section
+      id="home"
+      class="hero"
+      style="<% if (titles && titles.heroImage) { %>background-image: linear-gradient(110deg, rgba(11, 27, 22, 0.78) 0%, rgba(11, 27, 22, 0.52) 55%, rgba(11, 27, 22, 0.30) 100%), url('<%= titles.heroImage %>');<% } %>"
+    >
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="hero-eyebrow" data-en="<%= titles.heroEyebrow || '' %>" data-hi="<%= titles.heroEyebrowHi || titles.heroEyebrow || '' %>"><%= titles.heroEyebrow %></div>
+          <h1 class="hero-title-main" data-en="<%= titles.title || '' %>" data-hi="<%= titles.titleHi || titles.title || '' %>"><%= titles.title %></h1>
+          <div class="hero-subtitle" data-en="<%= titles.subTitle || '' %>" data-hi="<%= titles.subTitleHi || titles.subTitle || '' %>"><%= titles.subTitle %></div>
 
+          <% if (titles.heroUrl || titles.heroUrlText) { %>
+            <div class="hero-url">
+              <a href="<%= titles.heroUrl || '/elibrary/search' %>" target="_blank" rel="noopener noreferrer" data-en="<%= titles.heroUrlText || 'Explore Library' %>" data-hi="<%= titles.heroUrlTextHi || titles.heroUrlText || 'पुस्तकालय देखें' %>"><%= titles.heroUrlText || 'Explore Library' %></a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </section>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
+    <!-- UPCOMING EVENTS -->
+    <section id="events" class="section section-gray">
+      <div class="wrapper">
+        <div class="two-column">
 
-  const track = document.querySelector(".carousel-track");
-  const slides = document.querySelectorAll(".slide");
+          <!-- LEFT: COL CARD -->
+          <div class="col-card">
+            <div class="col-header">
+              <div class="megaphone-icon">
+                <i class="fa-solid fa-bullhorn"></i>
+              </div>
 
-  let index = 0;
+              <span class="label-pill" data-en="<%= colCard?.label || 'Circular Economy' %>" data-hi="<%= colCard?.labelHi || colCard?.label || 'सर्कुलर इकोनॉमी' %>">
+                <%= colCard?.label || "Circular Economy" %>
+              </span>
+            </div>
 
-  function updateSlide() {
-    track.style.transform = `translateX(-${index * 100}%)`;
-  }
+            <h2 class="col-heading" data-en="<%= colCard?.heading || 'WHO\'S COMING TO TOWN?' %>" data-hi="<%= colCard?.headingHi || colCard?.heading || 'आगामी विशेष आयोजन' %>">
+              <%= colCard?.heading || "WHO'S COMING TO TOWN?" %>
+            </h2>
 
-  // 🔥 FORCE INITIAL POSITION
-  setTimeout(updateSlide, 50);
+            <p class="col-description" data-en="<%= colCard?.description || 'Stay updated with our latest events' %>" data-hi="<%= colCard?.descriptionHi || colCard?.description || 'हमारे नवीनतम कार्यक्रमों से अपडेट रहें' %>">
+              <%= colCard?.description || "Stay updated with our latest events" %>
+            </p>
 
-  document.querySelector(".next").onclick = () => {
-    index = (index + 1) % slides.length;
-    updateSlide();
-  };
+            <!-- IMAGE / CAROUSEL -->
+            <div class="col-card-illustration">
+              <% if (colCard?.images && colCard.images.length > 0) { %>
+                <div id="colCardCarousel" class="carousel slide">
+                  <div class="carousel-inner">
+                    <% colCard.images.forEach((img, index) => { %>
+                      <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                        <img src="<%= img %>" alt="col-card image" class="col-img">
+                      </div>
+                    <% }) %>
+                  </div>
 
-  document.querySelector(".prev").onclick = () => {
-    index = (index - 1 + slides.length) % slides.length;
-    updateSlide();
-  };
+                  <% if (colCard.images.length > 1) { %>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#colCardCarousel" data-bs-slide="prev">
+                      <span class="carousel-control-prev-icon custom-arrow"></span>
+                    </button>
 
-});
-</script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/js/navbar.js" defer></script>
-<!-- <script src="/js/carousel.js"></script> -->
-  </body>
+                    <button class="carousel-control-next" type="button" data-bs-target="#colCardCarousel" data-bs-slide="next">
+                      <span class="carousel-control-next-icon custom-arrow"></span>
+                    </button>
+                  <% } %>
+                </div>
+              <% } else { %>
+                <div class="placeholder" data-en="No image available" data-hi="कोई चित्र उपलब्ध नहीं है">
+                  No image available
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- RIGHT: EVENTS PANEL -->
+          <div class="events-panel">
+            <div class="events-header">
+              <h3 data-en="Upcoming Acts" data-hi="आगामी कार्यक्रम">Upcoming Acts</h3>
+              <span class="events-sub" data-en="WHO'S COMING TO TOWN?" data-hi="आने वाले मुख्य आयोजन">WHO'S COMING TO TOWN?</span>
+            </div>
+
+            <div class="events-list">
+              <% if (!events || events.length === 0) { %>
+                <div class="empty-state" data-en="No upcoming events" data-hi="कोई आगामी कार्यक्रम नहीं है">
+                  No upcoming events
+                </div>
+              <% } else { %>
+                <% events.forEach(event => { %>
+                  <div class="event-row">
+                    <div class="event-info">
+                      <div class="event-date">
+                        <%= event.date.toDateString() %> • <%= event.time %>
+                      </div>
+                      <div class="event-title"><%= event.title %></div>
+                      <div class="event-meta"><%= event.artists %> — <%= event.location %></div>
+                    </div>
+
+                    <button class="btn-light" style="color:black" data-en="Buy Tickets" data-hi="टिकट खरीदें">Buy Tickets</button>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+
+            <button class="btn-light btn-block btn-end" style="color:black" data-en="See All Events" data-hi="सभी कार्यक्रम देखें">See All Events</button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="video-section" id="info">
+      <div class="video-frame">
+        <div class="video-placeholder">
+          <% if (video?.videoUrl) { %>
+            <iframe
+              width="100%"
+              height="100%"
+              src="<%= video.videoUrl %>"
+              frameborder="0"
+              allowfullscreen>
+            </iframe>
+          <% } else { %>
+            <p data-en="No video available" data-hi="कोई वीडियो उपलब्ध नहीं है">No video available</p>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT / GREEN CONSORTIUM -->
+    <section class="about-section">
+      <div class="wrapper">
+        <div class="about-grid">
+
+          <!-- LEFT: CAROUSEL -->
+          <div class="about-photo">
+            <% if (about?.images && about.images.length > 0) { %>
+              <div id="aboutCarousel" class="carousel slide">
+                <div class="carousel-inner">
+                  <% about.images.forEach((img, index) => { %>
+                    <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                      <img src="<%= img %>"
+                           class="d-block w-100"
+                           style="height:260px; object-fit:cover;">
+                    </div>
+                  <% }) %>
+                </div>
+
+                <button class="carousel-control-prev" type="button" data-bs-target="#aboutCarousel" data-bs-slide="prev">
+                  <span class="carousel-control-prev-icon"></span>
+                </button>
+
+                <button class="carousel-control-next" type="button" data-bs-target="#aboutCarousel" data-bs-slide="next">
+                  <span class="carousel-control-next-icon"></span>
+                </button>
+              </div>
+            <% } else { %>
+              <div class="placeholder" data-en="No images available" data-hi="कोई चित्र उपलब्ध नहीं है">No images available</div>
+            <% } %>
+          </div>
+
+          <!-- RIGHT: TEXT -->
+          <div class="about-card">
+            <h3 data-en="<%= about?.title || 'ABOUT US' %>" data-hi="<%= about?.titleHi || about?.title || 'हमारे बारे में' %>"><%= about?.title || "ABOUT US" %></h3>
+            <p data-en="<%= about?.description || 'No description available' %>" data-hi="<%= about?.descriptionHi || about?.description || 'कोई विवरण उपलब्ध नहीं है' %>"><%= about?.description || "No description available" %></p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- THE DEAL -->
+    <section class="deal-section">
+      <div class="deal-inner">
+        <div class="deal-header">
+          <div class="deal-megaphone">
+            <i class="fa-solid fa-bullhorn"></i>
+          </div>
+          <div class="deal-label" data-en="<%= siteContent?.deal?.label || 'Circular Economy' %>" data-hi="<%= siteContent?.deal?.labelHi || siteContent?.deal?.label || '' %>"><%= siteContent?.deal?.label || 'Circular Economy' %></div>
+          <div class="deal-pills">
+            <span class="deal-pill" data-en="<%= siteContent?.deal?.pill1 || 'Everything you need' %>" data-hi="<%= siteContent?.deal?.pill1Hi || siteContent?.deal?.pill1 || '' %>"><%= siteContent?.deal?.pill1 || 'Everything you need' %></span>
+            <span class="deal-pill" data-en="<%= siteContent?.deal?.pill2 || 'To know' %>" data-hi="<%= siteContent?.deal?.pill2Hi || siteContent?.deal?.pill2 || '' %>"><%= siteContent?.deal?.pill2 || 'To know' %></span>
+          </div>
+          <h2 class="deal-title" data-en="<%= siteContent?.deal?.title || 'The Deal' %>" data-hi="<%= siteContent?.deal?.titleHi || siteContent?.deal?.title || '' %>"><%= siteContent?.deal?.title || 'The Deal' %></h2>
+        </div>
+
+        <div class="deal-grid">
+          <div class="deal-card">
+            <h4 data-en="<%= siteContent.deal.card1Heading || '' %>" data-hi="<%= siteContent.deal.card1HeadingHi || siteContent.deal.card1Heading || '' %>"><%= siteContent.deal.card1Heading %></h4>
+            <p data-en="<%= siteContent.deal.card1Text || '' %>" data-hi="<%= siteContent.deal.card1TextHi || siteContent.deal.card1Text || '' %>"><%= siteContent.deal.card1Text %></p>
+          </div>
+          <div class="deal-card">
+            <h4 data-en="<%= siteContent.deal.card2Heading || '' %>" data-hi="<%= siteContent.deal.card2HeadingHi || siteContent.deal.card2Heading || '' %>"><%= siteContent.deal.card2Heading %></h4>
+            <p data-en="<%= siteContent.deal.card2Text || '' %>" data-hi="<%= siteContent.deal.card2TextHi || siteContent.deal.card2Text || '' %>"><%= siteContent.deal.card2Text %></p>
+          </div>
+          <div class="deal-card">
+            <h4 data-en="<%= siteContent.deal.card3Heading || '' %>" data-hi="<%= siteContent.deal.card3HeadingHi || siteContent.deal.card3Heading || '' %>"><%= siteContent.deal.card3Heading %></h4>
+            <p data-en="<%= siteContent.deal.card3Text || '' %>" data-hi="<%= siteContent.deal.card3TextHi || siteContent.deal.card3Text || '' %>"><%= siteContent.deal.card3Text %></p>
+          </div>
+          <div class="deal-card">
+            <h4 data-en="<%= siteContent.deal.card4Heading || '' %>" data-hi="<%= siteContent.deal.card4HeadingHi || siteContent.deal.card4Heading || '' %>"><%= siteContent.deal.card4Heading %></h4>
+            <p data-en="<%= siteContent.deal.card4Text || '' %>" data-hi="<%= siteContent.deal.card4TextHi || siteContent.deal.card4Text || '' %>"><%= siteContent.deal.card4Text %></p>
+          </div>
+        </div>
+
+        <button class="btn-ghost" data-en="<%= siteContent.deal.buttonText || '' %>" data-hi="<%= siteContent.deal.buttonTextHi || siteContent.deal.buttonText || '' %>"><%= siteContent.deal.buttonText %></button>
+      </div>
+    </section>
+
+    <!-- TOPICS + WHY CHOOSE US + NEWSLETTER + CONTACT -->
+    <section class="topics-section" id="contact">
+      <div class="topics-inner">
+        <div class="topics-grid">
+          <div class="topics-cards">
+            <div class="topics-label" data-en="<%= siteContent.topics.label || '' %>" data-hi="<%= siteContent.topics.labelHi || siteContent.topics.label || '' %>"><%= siteContent.topics.label %></div>
+            <h3 class="topics-heading" data-en="<%= siteContent.topics.heading || '' %>" data-hi="<%= siteContent.topics.headingHi || siteContent.topics.heading || '' %>"><%= siteContent.topics.heading %></h3>
+
+            <div class="topics-columns">
+              <div class="topic-card">
+                <h5 data-en="<%= siteContent.topics.topic1Heading || '' %>" data-hi="<%= siteContent.topics.topic1HeadingHi || siteContent.topics.topic1Heading || '' %>"><%= siteContent.topics.topic1Heading %></h5>
+                <p data-en="<%= siteContent.topics.topic1Text || '' %>" data-hi="<%= siteContent.topics.topic1TextHi || siteContent.topics.topic1Text || '' %>"><%= siteContent.topics.topic1Text %></p>
+                <span data-en="Explore" data-hi="अन्वेषण करें">Explore</span>
+              </div>
+              <div class="topic-card">
+                <h5 data-en="<%= siteContent.topics.topic2Heading || '' %>" data-hi="<%= siteContent.topics.topic2HeadingHi || siteContent.topics.topic2Heading || '' %>"><%= siteContent.topics.topic2Heading %></h5>
+                <p data-en="<%= siteContent.topics.topic2Text || '' %>" data-hi="<%= siteContent.topics.topic2TextHi || siteContent.topics.topic2Text || '' %>"><%= siteContent.topics.topic2Text %></p>
+                <span data-en="Explore" data-hi="अन्वेषण करें">Explore</span>
+              </div>
+              <div class="topic-card">
+                <h5 data-en="<%= siteContent.topics.topic3Heading || '' %>" data-hi="<%= siteContent.topics.topic3HeadingHi || siteContent.topics.topic3Heading || '' %>"><%= siteContent.topics.topic3Heading %></h5>
+                <p data-en="<%= siteContent.topics.topic3Text || '' %>" data-hi="<%= siteContent.topics.topic3TextHi || siteContent.topics.topic3Text || '' %>"><%= siteContent.topics.topic3Text %></p>
+                <span data-en="Explore" data-hi="अन्वेषण करें">Explore</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="why-card">
+            <h3 data-en="<%= siteContent.topics.whyHeading || '' %>" data-hi="<%= siteContent.topics.whyHeadingHi || siteContent.topics.whyHeading || '' %>"><%= siteContent.topics.whyHeading %></h3>
+            <p data-en="<%= siteContent.topics.whyText || '' %>" data-hi="<%= siteContent.topics.whyTextHi || siteContent.topics.whyText || '' %>"><%= siteContent.topics.whyText %></p>
+            <button class="btn-see-topics" data-en="<%= siteContent.topics.whyButton || '' %>" data-hi="<%= siteContent.topics.whyButtonHi || siteContent.topics.whyButton || '' %>"><%= siteContent.topics.whyButton %></button>
+          </aside>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="newsletter-card" id="newsletter">
+            <h3 data-en="<%= siteContent.newsletter.heading || '' %>" data-hi="<%= siteContent.newsletter.headingHi || siteContent.newsletter.heading || '' %>"><%= siteContent.newsletter.heading %></h3>
+            <p data-en="<%= siteContent.newsletter.description || '' %>" data-hi="<%= siteContent.newsletter.descriptionHi || siteContent.newsletter.description || '' %>"><%= siteContent.newsletter.description %></p>
+            <% const newsletterMessages = {
+              success: { en: "You are now subscribed to the newsletter.", hi: "आप अब न्यूज़लेटर की सदस्यता ले चुके हैं।" },
+              already: { en: "This email address is already subscribed.", hi: "यह ईमेल पता पहले से ही सदस्यता प्राप्त है।" },
+              invalid: { en: "Please enter a valid email address.", hi: "कृपया एक मान्य ईमेल पता दर्ज करें।" },
+              consent: { en: "Please confirm that you want to receive the newsletter.", hi: "कृपया पुष्टि करें कि आप न्यूज़लेटर प्राप्त करना चाहते हैं।" }
+            }; %>
+            <% if (typeof newsletterStatus !== 'undefined' && newsletterStatus && newsletterMessages[newsletterStatus]) { %>
+              <p
+                class="newsletter-feedback <%= newsletterStatus === 'success' || newsletterStatus === 'already' ? 'is-success' : 'is-error' %>"
+                role="status"
+                data-en="<%= newsletterMessages[newsletterStatus].en %>"
+                data-hi="<%= newsletterMessages[newsletterStatus].hi %>"
+              ><%= newsletterMessages[newsletterStatus].en %></p>
+            <% } %>
+            <form class="newsletter-form" method="POST" action="/newsletter/subscribe">
+              <div class="newsletter-consent">
+                <input type="checkbox" id="newsletter-check" name="consent" value="yes" required />
+                <label for="newsletter-check" data-en="<%= siteContent.newsletter.checkboxLabel || '' %>" data-hi="<%= siteContent.newsletter.checkboxLabelHi || siteContent.newsletter.checkboxLabel || '' %>"><%= siteContent.newsletter.checkboxLabel %></label>
+              </div>
+              <input type="email" name="email" placeholder="Email*" autocomplete="email" required maxlength="254" />
+              <div class="newsletter-honeypot" aria-hidden="true">
+                <label for="newsletter-website-confirm">Leave this field empty</label>
+                <input id="newsletter-website-confirm" type="text" name="websiteConfirm" tabindex="-1" autocomplete="off" />
+              </div>
+              <button type="submit" data-en="Subscribe now" data-hi="अभी सदस्यता लें">Subscribe now</button>
+            </form>
+          </div>
+
+          <div class="contact-card">
+            <h3 data-en="Questions? Contact" data-hi="प्रश्न हैं? संपर्क करें">Questions? Contact</h3>
+            <div class="contact-line">
+              <div class="contact-label" data-en="Email" data-hi="ईमेल">Email</div>
+              <div><%= siteContent.contact.email %></div>
+            </div>
+            <div class="contact-line">
+              <div class="contact-label" data-en="Address" data-hi="पता">Address</div>
+              <div data-en="<%= siteContent.contact.address || '' %>" data-hi="<%= siteContent.contact.addressHi || siteContent.contact.address || '' %>"><%= siteContent.contact.address %></div>
+            </div>
+            <div class="contact-line">
+              <div class="contact-label" data-en="Phone" data-hi="फ़ोन">Phone</div>
+              <div><%= siteContent.contact.phone %></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ul class="admin-logout-btn">
+      <% if (currentUser) { %>
+        <li><a href="/logout" class="logout" data-en="Logout" data-hi="लॉग आउट">Logout</a></li>
+      <% } %>
+      <% if (userRole === "admin") { %>
+        <li><a href="/admin" class="admin" data-en="Admin" data-hi="एडमिन">Admin</a></li>
+      <% } %>
+    </ul>
+
+    <footer>
+      <div class="wrapper">
+        <span>
+          <a href="/privacy" data-en="© 2025 Arya Gurukul. Privacy Policy" data-hi="© 2025 आर्य गुरुकुल। गोपनीयता नीति">
+            &copy; 2025 Arya Gurukul. Privacy Policy
+          </a>
+        </span>
+        <span><a href="/terms" data-en="Terms & Conditions" data-hi="नियम एवं शर्तें">Terms &amp; Conditions</a></span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Bilingual Hindi / English Controller (synced with / via localStorage) -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "gurukul_lang";
+
+      function setCookie(name, value) {
+        document.cookie = name + "=" + value + ";path=/;SameSite=Lax";
+        if (window.location.hostname && window.location.hostname.includes(".")) {
+          document.cookie = name + "=" + value + ";path=/;domain=." + window.location.hostname + ";SameSite=Lax";
+        }
+      }
+
+      function applyStaticLabels(lang) {
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-en][data-hi]").forEach((el) => {
+          const text = lang === "hi" ? el.getAttribute("data-hi") : el.getAttribute("data-en");
+          if (text) el.textContent = text;
+        });
+        document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+        });
+      }
+
+      function triggerGoogleTranslate(lang) {
+        const target = lang === "hi" ? "/en/hi" : "/en/en";
+        setCookie("googtrans", target);
+
+        const combo = document.querySelector(".goog-te-combo");
+        if (combo) {
+          combo.value = lang;
+          combo.dispatchEvent(new Event("change"));
+          return true;
+        }
+        return false;
+      }
+
+      function setLanguage(lang, userClicked) {
+        const safeLang = lang === "hi" ? "hi" : "en";
+        try { localStorage.setItem(STORAGE_KEY, safeLang); } catch (_) {}
+        applyStaticLabels(safeLang);
+
+        const applied = triggerGoogleTranslate(safeLang);
+        if (!applied && userClicked) {
+          // If Google Translate combo hasn't mounted yet, reload once with googtrans cookie set
+          setTimeout(() => {
+            if (!triggerGoogleTranslate(safeLang)) {
+              window.location.reload();
+            }
+          }, 350);
+        }
+      }
+
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setLanguage(btn.getAttribute("data-lang-btn"), true);
+        });
+      });
+
+      window.googleTranslateElementInit = function () {
+        if (!window.google || !window.google.translate) return;
+        new window.google.translate.TranslateElement(
+          {
+            pageLanguage: "en",
+            includedLanguages: "en,hi",
+            autoDisplay: false
+          },
+          "google_translate_element"
+        );
+        let saved = "en";
+        try { saved = localStorage.getItem(STORAGE_KEY) || "en"; } catch (_) {}
+        if (saved === "hi") {
+          setTimeout(() => triggerGoogleTranslate("hi"), 300);
+        }
+      };
+
+      // Initialize static labels immediately on load
+      let initialLang = "en";
+      try { initialLang = localStorage.getItem(STORAGE_KEY) || "en"; } catch (_) {}
+      applyStaticLabels(initialLang);
+
+      // Optional legacy carousel guard (prevents null errors)
+      document.addEventListener("DOMContentLoaded", () => {
+        const track = document.querySelector(".carousel-track");
+        const slides = document.querySelectorAll(".slide");
+        const nextBtn = document.querySelector(".next");
+        const prevBtn = document.querySelector(".prev");
+        if (!track || !slides.length || !nextBtn || !prevBtn) return;
+
+        let index = 0;
+        const updateSlide = () => { track.style.transform = `translateX(-${index * 100}%)`; };
+        setTimeout(updateSlide, 50);
+        nextBtn.onclick = () => { index = (index + 1) % slides.length; updateSlide(); };
+        prevBtn.onclick = () => { index = (index - 1 + slides.length) % slides.length; updateSlide(); };
+      });
+    })();
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/navbar.js" defer></script>
+</body>
 </html>
