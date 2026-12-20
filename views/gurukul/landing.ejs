@@ -3,8 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %></title>
-  <link rel="icon" href="/favicon.png" type="image/png" />
+
+  <title data-hi="<%= gurukul.meta?.titleHi || gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>" data-en="<%= gurukul.meta?.titleEn || gurukul.hero?.eyebrowEn || 'Arya Gurukul Tihar Gram' %>"><%= gurukul.meta?.titleHi || gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %></title>
+  <meta name="description" content="<%= gurukul.meta?.descriptionHi || gurukul.meta?.descriptionEn || '' %>" />
+  <% if (gurukul.meta?.keywords) { %>
+    <meta name="keywords" content="<%= gurukul.meta.keywords %>" />
+  <% } %>
+  <meta property="og:title" content="<%= gurukul.meta?.titleHi || gurukul.meta?.titleEn || 'आर्य गुरुकुल तिहाड़ ग्राम' %>" />
+  <meta property="og:description" content="<%= gurukul.meta?.descriptionHi || gurukul.meta?.descriptionEn || '' %>" />
+  <% if (gurukul.meta?.ogImage) { %>
+    <meta property="og:image" content="<%= gurukul.meta.ogImage %>" />
+  <% } %>
+  <link rel="icon" href="<%= gurukul.meta?.favicon || '/favicon.png' %>" />
+  <link rel="shortcut icon" href="<%= gurukul.meta?.favicon || '/favicon.png' %>" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,12 +27,20 @@
   <!-- TOP NAVIGATION -->
   <header class="gk-nav" id="gkNav">
     <div class="gk-nav-inner">
-      <a href="/" class="gk-brand">
-        <span class="gk-brand-mark">ॐ</span>
-        <span data-hi="<%= gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>" data-en="<%= gurukul.hero?.eyebrowEn || 'Arya Gurukul Tihar Gram' %>">
-          <%= gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>
+
+<a href="/" class="gk-brand">
+        <% if (gurukul.branding?.logoImage) { %>
+          <img src="<%= gurukul.branding.logoImage %>" alt="<%= gurukul.branding?.brandNameEn || 'Logo' %>" class="gk-brand-logo" />
+        <% } else { %>
+          <span class="gk-brand-mark">ॐ</span>
+        <% } %>
+        <span
+          data-hi="<%= gurukul.branding?.brandNameHi || gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>"
+          data-en="<%= gurukul.branding?.brandNameEn || gurukul.hero?.eyebrowEn || 'Arya Gurukul Tihar Gram' %>"
+        >
+          <%= gurukul.branding?.brandNameHi || gurukul.hero?.eyebrowHi || 'आर्य गुरुकुल तिहाड़ ग्राम' %>
         </span>
-      </a>
+      </a>  
 
       <ul class="gk-links">
         <li><a href="#parichay" data-hi="परिचय" data-en="About">परिचय</a></li>

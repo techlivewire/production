@@ -53,6 +53,67 @@
 
       <form class="page-editor-form" method="POST" action="/admin/gurukul" enctype="multipart/form-data" id="gurukulForm">
 
+        <!-- 0. LOGO & SITE METADATA -->
+        <section class="editor-panel">
+          <h2>0. Logo &amp; Site Metadata (SEO / Favicon)</h2>
+          <div class="form-grid">
+            <label>Brand Name (English)
+              <input name="brandNameEn" value="<%= gurukul.branding?.brandNameEn || '' %>" placeholder="Arya Gurukul Tihar Gram">
+            </label>
+            <label>Brand Name (Hindi)
+              <input name="brandNameHi" data-translate-from="brandNameEn" value="<%= gurukul.branding?.brandNameHi || '' %>" placeholder="आर्य गुरुकुल तिहाड़ ग्राम">
+            </label>
+
+            <label>Logo Image URL
+              <input name="logoImage" value="<%= gurukul.branding?.logoImage || '' %>" placeholder="/media/... or https://...">
+            </label>
+            <label>Upload New Logo (optional)
+              <input type="file" name="logoImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              <% if (gurukul.branding?.logoImage) { %>
+                <img src="<%= gurukul.branding.logoImage %>" alt="Logo preview" style="height:52px;width:auto;object-fit:contain;margin-top:6px;border-radius:6px;border:1px solid #dfe4dd;background:#fff;padding:4px;">
+              <% } %>
+            </label>
+
+            <label>Browser Page Title (English)
+              <input name="metaTitleEn" value="<%= gurukul.meta?.titleEn || '' %>">
+            </label>
+            <label>Browser Page Title (Hindi)
+              <input name="metaTitleHi" data-translate-from="metaTitleEn" value="<%= gurukul.meta?.titleHi || '' %>">
+            </label>
+
+            <label>Meta Description (English)
+              <textarea name="metaDescriptionEn" rows="2" maxlength="320"><%= gurukul.meta?.descriptionEn || '' %></textarea>
+            </label>
+            <label>Meta Description (Hindi)
+              <textarea name="metaDescriptionHi" rows="2" maxlength="320" data-translate-from="metaDescriptionEn"><%= gurukul.meta?.descriptionHi || '' %></textarea>
+            </label>
+
+            <label class="full">SEO Keywords (comma-separated)
+              <input name="metaKeywords" value="<%= gurukul.meta?.keywords || '' %>">
+            </label>
+
+            <label>Favicon URL
+              <input name="metaFavicon" value="<%= gurukul.meta?.favicon || '/favicon.png' %>">
+            </label>
+            <label>Upload New Favicon (optional)
+              <input type="file" name="faviconFile" accept="image/png,image/x-icon,image/jpeg,image/webp,.ico">
+              <% if (gurukul.meta?.favicon) { %>
+                <img src="<%= gurukul.meta.favicon %>" alt="Favicon preview" style="height:32px;width:32px;object-fit:contain;margin-top:6px;border-radius:6px;border:1px solid #dfe4dd;">
+              <% } %>
+            </label>
+
+            <label>Social Share / OG Image URL
+              <input name="metaOgImage" value="<%= gurukul.meta?.ogImage || '' %>">
+            </label>
+            <label>Upload Social Share Image (optional)
+              <input type="file" name="ogImageFile" accept="image/jpeg,image/png,image/webp">
+              <% if (gurukul.meta?.ogImage) { %>
+                <img src="<%= gurukul.meta.ogImage %>" alt="OG preview" class="img-preview">
+              <% } %>
+            </label>
+          </div>
+        </section>
+
         <!-- 1. HERO -->
         <section class="editor-panel">
           <h2>1. Hero Section</h2>

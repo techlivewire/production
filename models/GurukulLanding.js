@@ -35,6 +35,22 @@ const gurukulLandingSchema = new mongoose.Schema({
     index: true,
   },
 
+  branding: {
+    logoImage:   { type: String, trim: true, default: "", maxlength: 1000 },
+    brandNameHi: { type: String, trim: true, default: "आर्य गुरुकुल तिहाड़ ग्राम", maxlength: 160 },
+    brandNameEn: { type: String, trim: true, default: "Arya Gurukul Tihar Gram", maxlength: 160 },
+  },
+
+  meta: {
+    titleHi:       { type: String, trim: true, default: "आर्य गुरुकुल तिहाड़ ग्राम", maxlength: 160 },
+    titleEn:       { type: String, trim: true, default: "Arya Gurukul Tihar Gram", maxlength: 160 },
+    descriptionHi: { type: String, trim: true, default: "आर्य गुरुकुल तिहाड़ ग्राम - वैदिक एवं आधुनिक शिक्षा का केंद्र।", maxlength: 320 },
+    descriptionEn: { type: String, trim: true, default: "Arya Gurukul Tihar Gram - Center for Vedic and modern education.", maxlength: 320 },
+    keywords:      { type: String, trim: true, default: "Arya Gurukul, Tihar Gram, Vedic Education", maxlength: 400 },
+    favicon:       { type: String, trim: true, default: "/favicon.png", maxlength: 1000 },
+    ogImage:       { type: String, trim: true, default: "", maxlength: 1000 },
+  },
+
   hero: {
     eyebrowHi:    { type: String, trim: true, default: "", maxlength: 160 },
     eyebrowEn:    { type: String, trim: true, default: "", maxlength: 160 },

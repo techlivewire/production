@@ -39,6 +39,22 @@ function safeUrl(value, fallback = "") {
 function getDefaultGurukulData(tenantId) {
   return {
     tenantId,
+
+    branding: {
+      logoImage: "",
+      brandNameHi: "आर्य गुरुकुल तिहाड़ ग्राम",
+      brandNameEn: "Arya Gurukul Tihar Gram",
+    },
+    meta: {
+      titleHi: "आर्य गुरुकुल तिहाड़ ग्राम",
+      titleEn: "Arya Gurukul Tihar Gram",
+      descriptionHi: "आर्य गुरुकुल तिहाड़ ग्राम - वैदिक संस्कार एवं आधुनिक शिक्षा का प्रमुख केंद्र।",
+      descriptionEn: "Arya Gurukul Tihar Gram - Center for Vedic values and modern education.",
+      keywords: "Arya Gurukul, Tihar Gram, Vedic Education, Gurukul New Delhi",
+      favicon: "/favicon.png",
+      ogImage: "/images/gurukul/hero-library.jpg",
+    },
+
     hero: {
       eyebrowHi: "आर्य गुरुकुल तिहाड़ ग्राम",
       eyebrowEn: "Arya Gurukul Tihar Gram",
@@ -345,6 +361,22 @@ exports.adminSave = async (req, res, next) => {
 
     const payload = {
       tenantId: tid,
+
+      branding: {
+        logoImage: await uploadedUrl("logoImageFile", b.logoImage, existing.branding?.logoImage),
+        brandNameHi: cleanStr(b.brandNameHi, 160),
+        brandNameEn: cleanStr(b.brandNameEn, 160),
+      },
+      meta: {
+        titleHi: cleanStr(b.metaTitleHi, 160),
+        titleEn: cleanStr(b.metaTitleEn, 160),
+        descriptionHi: cleanStr(b.metaDescriptionHi, 320),
+        descriptionEn: cleanStr(b.metaDescriptionEn, 320),
+        keywords: cleanStr(b.metaKeywords, 400),
+        favicon: await uploadedUrl("faviconFile", b.metaFavicon, existing.meta?.favicon || "/favicon.png"),
+        ogImage: await uploadedUrl("ogImageFile", b.metaOgImage, existing.meta?.ogImage),
+      },
+      
       hero: {
         eyebrowHi: cleanStr(b.heroEyebrowHi, 160),
         eyebrowEn: cleanStr(b.heroEyebrowEn, 160),

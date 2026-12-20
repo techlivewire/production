@@ -6,6 +6,9 @@ const requireAdmin = require("../middleware/requireAdmin");
 const gurukulController = require("../controllers/gurukulController");
 
 const gurukulUploads = upload.fields([
+  { name: "logoImageFile", maxCount: 1 },
+  { name: "faviconFile", maxCount: 1 },
+  { name: "ogImageFile", maxCount: 1 },
   { name: "heroImageFile", maxCount: 1 },
   { name: "parichayImageFile", maxCount: 1 },
   { name: "objectivesImageFile", maxCount: 1 },
