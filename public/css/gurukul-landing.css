@@ -430,10 +430,14 @@ a {
   background: #e6f0f8;
 }
 
+
+
+
+
 .gk-facility-img img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .gk-facility-body {
