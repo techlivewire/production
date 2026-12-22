@@ -1,4 +1,5 @@
 const GurukulLanding = require("../models/GurukulLanding");
+const GurukulCustomPage = require("../models/GurukulCustomPage");
 const { saveUploadedImage } = require("../services/mediaStorage");
 
 function cleanStr(val, maxLen = 500) {
@@ -298,8 +299,13 @@ exports.getLandingPage = async (req, res, next) => {
   try {
     const tid = req.tenant?._id || req.tenantId;
     if (!tid) return res.status(404).render("tenant-not-found");
-    const data = await getOrCreateLanding(tid);
-    res.render("gurukul/landing", { gurukul: data });
+    const [data, customPages] = await Promise.all([
+      getOrCreateLanding(tid),
+      GurukulCustomPage.find({ tenantId: tid, status: "published", showOnHome: true })
+        .sort({ createdAt: 1 })
+        .lean(),
+    ]);
+    res.render("gurukul/landing", { gurukul: data, customPages: customPages || [] });
   } catch (err) {
     next(err);
   }

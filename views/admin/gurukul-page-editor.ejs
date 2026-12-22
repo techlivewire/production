@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= isNew ? 'Replicate / Page' : 'Edit Replicated Page' %> | Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive-overrides.css">
+  <link rel="stylesheet" href="/css/elibrary-pages-admin.css">
+  <style>
+    .app { background: #f6f8f7; color: #111827; }
+    .app .sidebar { background: #144d39; color: #ffffff; }
+    .app .sidebar h2 { color: #ffffff; }
+    .app .sidebar nav a { color: #e2f1ea; }
+    .app .sidebar nav a:hover, .app .sidebar nav a.active { background: #ffffff; color: #144d39; font-weight: 700; }
+    .app .page-admin-main h1,
+    .app .page-admin-main h2,
+    .app .page-admin-main h3,
+    .app .page-admin-main strong { color: #000000; }
+    .save-banner { background: #e7f6ec; border: 1px solid #a7dfba; color: #12582c; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 18px; }
+    .img-preview { width: 100%; max-width: 240px; height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid #dfe4dd; margin-top: 6px; background: #f4f6f4; }
+    .qr-preview { width: 140px; height: 155px; object-fit: contain; border-radius: 8px; border: 1px solid #dfe4dd; margin-top: 6px; background: #fff; padding: 4px; }
+    .slug-preview-hint { font-size: 12px; color: #144d39; margin-top: 4px; font-family: monospace; }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f4faf6; border: 1px solid #cce3d5; border-radius: 8px; font-size: 13px; color: #1f2937; }
+    .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #144d39; }
+    .component-panel { border: 2px solid #144d39 !important; background: #f9fcfa !important; }
+    .showcase-card-box { background: #ffffff; border: 1px solid #dfe4dd; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .showcase-card-box h3 { margin: 0 0 12px; font-size: 15px; color: #000000; border-bottom: 1px solid #eef1ee; padding-bottom: 8px; }
+    .card-upload-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .card-upload-row input[type="text"] { flex: 1; min-width: 180px; }
+    .upload-status { font-size: 11px; color: #174b3b; font-weight: 600; }
+    details.replica-details { background: #ffffff; border: 1px solid #dfe4dd; border-radius: 12px; margin-bottom: 18px; overflow: hidden; }
+    details.replica-details summary { padding: 16px 20px; font-size: 16px; font-weight: 700; color: #000000; cursor: pointer; background: #f3f6f4; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.replica-details summary::after { content: "▾"; font-size: 14px; color: #144d39; }
+    details.replica-details[open] summary::after { content: "▴"; }
+    details.replica-details .details-body { padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h2>Admin Dashboard</h2>
+      <%- include('../partials/admin-nav') %>
+    </aside>
+
+    <main class="main page-admin-main">
+      <header class="page-admin-header">
+        <div>
+          <span class="eyebrow">COMPLETE REPLICA OF / + 2 COMPONENTS BELOW DONATE</span>
+          <h1><%= isNew ? 'Replicate / Page with Custom URL' : 'Edit Replicated Page: ' + (page.title || '') %></h1>
+          <p>This page is pre-filled with the exact data &amp; styling of <code>/</code>, plus <strong>प्रभाव की जानकारी</strong> (Impact Overview) and <strong>साक्ष्य</strong> (3 Images with Text) directly below the Donate section.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="secondary-btn" href="/admin/gurukul/pages">← All Replicated Pages</a>
+          <% if (!isNew && page.slug && page.status === 'published') { %>
+            <a class="secondary-btn" href="/<%= page.slug %>" target="_blank" rel="noopener">View Live /<%= page.slug %> ↗</a>
+          <% } %>
+        </div>
+      </header>
+
+      <% if (saved) { %>
+        <div class="save-banner" role="status">
+          Replicated page saved! <% if (page.slug && page.status === 'published') { %>Live at <a href="/<%= page.slug %>" target="_blank" rel="noopener">/<%= page.slug %></a>.<% } %>
+        </div>
+      <% } %>
+      <% if (error) { %>
+        <div class="form-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form
+        class="page-editor-form"
+        method="POST"
+        action="<%= isNew ? '/admin/gurukul/pages' : '/admin/gurukul/pages/' + page._id %>"
+        enctype="multipart/form-data"
+        id="customPageForm"
+      >
+        <!-- 0. PAGE TITLE & CUSTOM URL SLUG -->
+        <section class="editor-panel">
+          <h2>0. Page Title &amp; Custom URL Slug</h2>
+          <div class="form-grid">
+            <label>Page Title *
+              <input name="title" id="pageTitleInput" required maxlength="140" value="<%= page.title || '' %>" placeholder="e.g. Children's Education">
+            </label>
+            <label>Custom URL Slug * (lowercase letters, numbers, hyphens — NOT elibrary)
+              <input name="slug" id="pageSlugInput" required maxlength="80" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value="<%= page.slug || '' %>" placeholder="e.g. children-education">
+              <div class="slug-preview-hint" id="slugPreviewHint">Public URL: /<%= page.slug || 'your-custom-slug' %></div>
+            </label>
+            <label>Status
+              <select name="status">
+                <option value="published" <%= page.status !== 'draft' ? 'selected' : '' %>>Published (Live)</option>
+                <option value="draft" <%= page.status === 'draft' ? 'selected' : '' %>>Draft (Hidden)</option>
+              </select>
+            </label>
+            <label>Optional Home Display
+              <div class="checkbox-row">
+                <input type="checkbox" name="showOnHome" <%= page.showOnHome ? 'checked' : '' %>>
+                <span>Also mirror the 3 Images with Text (साक्ष्य) on main <code>/</code></span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- COMPONENT 1 BELOW DONATE: प्रभाव की जानकारी -->
+        <section class="editor-panel component-panel">
+          <h2>Component 1 (Below Donate): प्रभाव की जानकारी (Impact Overview)</h2>
+          <div class="form-grid">
+            <label class="full">
+              <div class="checkbox-row">
+                <input type="checkbox" name="impactEnabled" <%= page.impact?.enabled !== false ? 'checked' : '' %>>
+                <span>Show <strong>प्रभाव की जानकारी</strong> section below Donate on this replicated page</span>
+              </div>
+            </label>
+            <label>Heading (English)
+              <input name="impactHeadingEn" value="<%= page.impact?.headingEn || 'Impact Overview' %>">
+            </label>
+            <label>Heading (Hindi)
+              <input name="impactHeadingHi" data-translate-from="impactHeadingEn" value="<%= page.impact?.headingHi || 'प्रभाव की जानकारी' %>">
+            </label>
+            <label>Subtitle (English)
+              <input name="impactSubtitleEn" value="<%= page.impact?.subtitleEn || '' %>">
+            </label>
+            <label>Subtitle (Hindi)
+              <input name="impactSubtitleHi" data-translate-from="impactSubtitleEn" value="<%= page.impact?.subtitleHi || '' %>">
+            </label>
+            <label>Goal Amount (English)
+              <input name="impactGoalAmountEn" value="<%= page.impact?.goalAmountEn || '₹5,45,000' %>">
+            </label>
+            <label>Goal Amount (Hindi)
+              <input name="impactGoalAmountHi" data-translate-from="impactGoalAmountEn" value="<%= page.impact?.goalAmountHi || '5,45,000 रुपये' %>">
+            </label>
+            <label>Goal Label (English)
+              <input name="impactGoalLabelEn" value="<%= page.impact?.goalLabelEn || 'Donation Goal' %>">
+            </label>
+            <label>Goal Label (Hindi)
+              <input name="impactGoalLabelHi" data-translate-from="impactGoalLabelEn" value="<%= page.impact?.goalLabelHi || 'दान का लक्ष्य' %>">
+            </label>
+            <label>Gauge Needle Position (0 to 100%)
+              <input type="number" name="impactGaugePercent" min="0" max="100" value="<%= page.impact?.gaugePercent ?? 65 %>">
+            </label>
+            <label>Top Banner Background Image URL
+              <input name="impactBgImage" value="<%= page.impact?.bgImage || '/images/gurukul/pages/impact-bg.jpg' %>">
+            </label>
+            <label class="full">Upload New Impact Background (optional)
+              <input type="file" name="impactBgImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              <% if (page.impact?.bgImage) { %><img src="<%= page.impact.bgImage %>" alt="Impact bg preview" class="img-preview"><% } %>
+            </label>
+            <label>Metrics Heading (English)
+              <input name="impactMetricsTitleEn" value="<%= page.impact?.metricsTitleEn || '' %>">
+            </label>
+            <label>Metrics Heading (Hindi)
+              <input name="impactMetricsTitleHi" data-translate-from="impactMetricsTitleEn" value="<%= page.impact?.metricsTitleHi || '' %>">
+            </label>
+            <label>Highlights Intro (English)
+              <input name="impactHighlightsIntroEn" value="<%= page.impact?.highlightsIntroEn || '' %>">
+            </label>
+            <label>Highlights Intro (Hindi)
+              <input name="impactHighlightsIntroHi" data-translate-from="impactHighlightsIntroEn" value="<%= page.impact?.highlightsIntroHi || '' %>">
+            </label>
+          </div>
+
+          <h3 style="margin-top:20px;">4 Impact Metrics ($125,000 / $85,000 / etc.)</h3>
+          <div id="metricsBuilder"></div>
+          <button type="button" class="secondary-btn small" id="addMetricBtn" style="margin-top:8px;">+ Add Metric</button>
+          <input type="hidden" name="metricsJson" id="metricsJson">
+
+          <h3 style="margin-top:20px;">4 Highlight Boxes</h3>
+          <div id="highlightsBuilder"></div>
+          <button type="button" class="secondary-btn small" id="addHighlightBtn" style="margin-top:8px;">+ Add Highlight Box</button>
+          <input type="hidden" name="highlightsJson" id="highlightsJson">
+        </section>
+
+        <!-- COMPONENT 2 BELOW DONATE: साक्ष्य (3 Images with Text) -->
+        <section class="editor-panel component-panel">
+          <h2>Component 2 (Below Donate): साक्ष्य (3 Images with Text)</h2>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <label class="full">
+              <div class="checkbox-row">
+                <input type="checkbox" name="showcaseEnabled" <%= page.showcase?.enabled !== false ? 'checked' : '' %>>
+                <span>Show <strong>साक्ष्य</strong> (3 Images with Text) section below Impact Overview on this page</span>
+              </div>
+            </label>
+            <label>Section Heading (English)
+              <input name="showcaseHeadingEn" value="<%= page.showcase?.headingEn || 'Testimonials' %>">
+            </label>
+            <label>Section Heading (Hindi)
+              <input name="showcaseHeadingHi" data-translate-from="showcaseHeadingEn" value="<%= page.showcase?.headingHi || 'साक्ष्य' %>">
+            </label>
+          </div>
+
+          <% const showcaseItems = (page.showcase?.items || []).slice(0, 3); %>
+          <% for (let i = 0; i < 3; i++) { const item = showcaseItems[i] || {}; const idx = i + 1; %>
+            <div class="showcase-card-box">
+              <h3>Card <%= idx %> (Quote Top → Photo Middle → Italic Name Bottom)</h3>
+              <div class="form-grid">
+                <label class="full">Quote / Text (English)
+                  <textarea name="showcaseQuoteEn<%= idx %>" rows="3"><%= item.quoteEn || '' %></textarea>
+                </label>
+                <label class="full">Quote / Text (Hindi)
+                  <textarea name="showcaseQuoteHi<%= idx %>" rows="3" data-translate-from="showcaseQuoteEn<%= idx %>"><%= item.quoteHi || '' %></textarea>
+                </label>
+                <label>Name (English)
+                  <input name="showcaseNameEn<%= idx %>" value="<%= item.nameEn || '' %>" placeholder="e.g. Parker G.">
+                </label>
+                <label>Name (Hindi)
+                  <input name="showcaseNameHi<%= idx %>" data-translate-from="showcaseNameEn<%= idx %>" value="<%= item.nameHi || '' %>" placeholder="e.g. Parker G.">
+                </label>
+                <label>Photo URL
+                  <input name="showcaseImage<%= idx %>" value="<%= item.image || '' %>">
+                </label>
+                <label>Upload New Photo (optional)
+                  <input type="file" name="showcaseImageFile<%= idx %>" accept="image/jpeg,image/png,image/webp,image/gif">
+                  <% if (item.image) { %><img src="<%= item.image %>" alt="Card <%= idx %> preview" class="img-preview"><% } %>
+                </label>
+              </div>
+            </div>
+          <% } %>
+        </section>
+
+        <!-- REPLICATED / PAGE SECTIONS (Pre-cloned from /, expand any section to customize) -->
+        <h2 style="margin:26px 0 12px;font-size:18px;color:#000000;">Replicated <code>/</code> Page Sections (Pre-filled from Live <code>/</code> — Click Any Section to Edit)</h2>
+
+        <!-- A. Branding & SEO Meta -->
+        <details class="replica-details">
+          <summary>A. Logo, Brand Name &amp; SEO Metadata</summary>
+          <div class="details-body">
+            <div class="form-grid">
+              <label>Brand Name (English)
+                <input name="brandNameEn" value="<%= page.branding?.brandNameEn || '' %>">
+              </label>
+              <label>Brand Name (Hindi)
+                <input name="brandNameHi" data-translate-from="brandNameEn" value="<%= page.branding?.brandNameHi || '' %>">
+              </label>
+              <label>Logo Image URL
+                <input name="logoImage" value="<%= page.branding?.logoImage || '' %>">
+              </label>
+              <label>Upload New Logo (optional)
+                <input type="file" name="logoImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              </label>
+              <label>Browser Page Title (English)
+                <input name="metaTitleEn" value="<%= page.meta?.titleEn || '' %>">
+              </label>
+              <label>Browser Page Title (Hindi)
+                <input name="metaTitleHi" data-translate-from="metaTitleEn" value="<%= page.meta?.titleHi || '' %>">
+              </label>
+              <label>Meta Description (English)
+                <textarea name="metaDescriptionEn" rows="2" maxlength="320"><%= page.meta?.descriptionEn || '' %></textarea>
+              </label>
+              <label>Meta Description (Hindi)
+                <textarea name="metaDescriptionHi" rows="2" maxlength="320" data-translate-from="metaDescriptionEn"><%= page.meta?.descriptionHi || '' %></textarea>
+              </label>
+              <label class="full">SEO Keywords
+                <input name="metaKeywords" value="<%= page.meta?.keywords || '' %>">
+              </label>
+              <label>Favicon URL
+                <input name="metaFavicon" value="<%= page.meta?.favicon || '/favicon.png' %>">
+              </label>
+              <label>Upload New Favicon (optional)
+                <input type="file" name="faviconFile" accept="image/png,image/x-icon,image/jpeg,image/webp,.ico">
+              </label>
+              <label>OG Image URL
+                <input name="metaOgImage" value="<%= page.meta?.ogImage || '' %>">
+              </label>
+              <label>Upload New OG Image (optional)
+                <input type="file" name="ogImageFile" accept="image/jpeg,image/png,image/webp">
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- B. Hero Section -->
+        <details class="replica-details">
+          <summary>B. Hero Section</summary>
+          <div class="details-body">
+            <div class="form-grid">
+              <label>Eyebrow (English)
+                <input name="heroEyebrowEn" value="<%= page.hero?.eyebrowEn || '' %>">
+              </label>
+              <label>Eyebrow (Hindi)
+                <input name="heroEyebrowHi" data-translate-from="heroEyebrowEn" value="<%= page.hero?.eyebrowHi || '' %>">
+              </label>
+              <label>Main Heading (English)
+                <input name="heroTitleEn" value="<%= page.hero?.titleEn || '' %>">
+              </label>
+              <label>Main Heading (Hindi)
+                <input name="heroTitleHi" data-translate-from="heroTitleEn" value="<%= page.hero?.titleHi || '' %>">
+              </label>
+              <label>Button Text (English)
+                <input name="heroButtonTextEn" value="<%= page.hero?.buttonTextEn || '' %>">
+              </label>
+              <label>Button Text (Hindi)
+                <input name="heroButtonTextHi" data-translate-from="heroButtonTextEn" value="<%= page.hero?.buttonTextHi || '' %>">
+              </label>
+              <label>Button Link URL
+                <input name="heroButtonUrl" value="<%= page.hero?.buttonUrl || '#parichay' %>">
+              </label>
+              <label>Hero Background Image URL
+                <input name="heroImage" value="<%= page.hero?.image || '' %>">
+              </label>
+              <label class="full">Upload New Hero Image (optional)
+                <input type="file" name="heroImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+                <% if (page.hero?.image) { %><img src="<%= page.hero.image %>" alt="Hero preview" class="img-preview"><% } %>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- C. Parichay / Introduction -->
+        <details class="replica-details">
+          <summary>C. Parichay / Introduction</summary>
+          <div class="details-body">
+            <div class="form-grid">
+              <label>Eyebrow (English)
+                <input name="parichayEyebrowEn" value="<%= page.parichay?.eyebrowEn || '' %>">
+              </label>
+              <label>Eyebrow (Hindi)
+                <input name="parichayEyebrowHi" data-translate-from="parichayEyebrowEn" value="<%= page.parichay?.eyebrowHi || '' %>">
+              </label>
+              <label>Heading (English)
+                <input name="parichayHeadingEn" value="<%= page.parichay?.headingEn || '' %>">
+              </label>
+              <label>Heading (Hindi)
+                <input name="parichayHeadingHi" data-translate-from="parichayHeadingEn" value="<%= page.parichay?.headingHi || '' %>">
+              </label>
+              <label class="full">Body (English)
+                <textarea name="parichayBodyEn" rows="4"><%= page.parichay?.bodyEn || '' %></textarea>
+              </label>
+              <label class="full">Body (Hindi)
+                <textarea name="parichayBodyHi" rows="4" data-translate-from="parichayBodyEn"><%= page.parichay?.bodyHi || '' %></textarea>
+              </label>
+              <label>Link Text (English)
+                <input name="parichayLinkTextEn" value="<%= page.parichay?.linkTextEn || '' %>">
+              </label>
+              <label>Link Text (Hindi)
+                <input name="parichayLinkTextHi" data-translate-from="parichayLinkTextEn" value="<%= page.parichay?.linkTextHi || '' %>">
+              </label>
+              <label>Link URL
+                <input name="parichayLinkUrl" value="<%= page.parichay?.linkUrl || '#parivar' %>">
+              </label>
+              <label>Photo URL
+                <input name="parichayImage" value="<%= page.parichay?.image || '' %>">
+              </label>
+              <label class="full">Upload New Parichay Photo (optional)
+                <input type="file" name="parichayImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+                <% if (page.parichay?.image) { %><img src="<%= page.parichay.image %>" alt="Parichay preview" class="img-preview"><% } %>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- D. Gurukul Parivar, Facilities, Vision & Objectives -->
+        <details class="replica-details">
+          <summary>D. Gurukul Parivar, Facilities, Vision &amp; Objectives Cards</summary>
+          <div class="details-body">
+            <h3>Gurukul Parivar</h3>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <label>Heading (English)<input name="parivarHeadingEn" value="<%= page.parivar?.headingEn || '' %>"></label>
+              <label>Heading (Hindi)<input name="parivarHeadingHi" data-translate-from="parivarHeadingEn" value="<%= page.parivar?.headingHi || '' %>"></label>
+              <label>Subtitle (English)<input name="parivarSubtitleEn" value="<%= page.parivar?.subtitleEn || '' %>"></label>
+              <label>Subtitle (Hindi)<input name="parivarSubtitleHi" data-translate-from="parivarSubtitleEn" value="<%= page.parivar?.subtitleHi || '' %>"></label>
+            </div>
+            <div id="familyBuilder"></div>
+            <button type="button" class="secondary-btn small" id="addFamilyCard" style="margin:8px 0 20px;">+ Add Family Card</button>
+            <input type="hidden" name="familyCardsJson" id="familyCardsJson">
+
+            <h3>Training &amp; Facilities</h3>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <label>Heading (English)<input name="facilitiesHeadingEn" value="<%= page.facilities?.headingEn || '' %>"></label>
+              <label>Heading (Hindi)<input name="facilitiesHeadingHi" data-translate-from="facilitiesHeadingEn" value="<%= page.facilities?.headingHi || '' %>"></label>
+            </div>
+            <div id="facilityBuilder"></div>
+            <button type="button" class="secondary-btn small" id="addFacilityCard" style="margin:8px 0 20px;">+ Add Facility Card</button>
+            <input type="hidden" name="facilityCardsJson" id="facilityCardsJson">
+
+            <h3>Vision &amp; Mission</h3>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <label>Heading (English)<input name="visionHeadingEn" value="<%= page.vision?.headingEn || '' %>"></label>
+              <label>Heading (Hindi)<input name="visionHeadingHi" data-translate-from="visionHeadingEn" value="<%= page.vision?.headingHi || '' %>"></label>
+              <label>Subtitle (English)<input name="visionSubtitleEn" value="<%= page.vision?.subtitleEn || '' %>"></label>
+              <label>Subtitle (Hindi)<input name="visionSubtitleHi" data-translate-from="visionSubtitleEn" value="<%= page.vision?.subtitleHi || '' %>"></label>
+            </div>
+            <div id="visionBuilder"></div>
+            <button type="button" class="secondary-btn small" id="addVisionCard" style="margin:8px 0 20px;">+ Add Vision Card</button>
+            <input type="hidden" name="visionCardsJson" id="visionCardsJson">
+
+            <h3>Key Objectives</h3>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <label>Heading (English)<input name="objectivesHeadingEn" value="<%= page.objectives?.headingEn || '' %>"></label>
+              <label>Heading (Hindi)<input name="objectivesHeadingHi" data-translate-from="objectivesHeadingEn" value="<%= page.objectives?.headingHi || '' %>"></label>
+              <label>Link Text (English)<input name="objectivesLinkTextEn" value="<%= page.objectives?.linkTextEn || '' %>"></label>
+              <label>Link Text (Hindi)<input name="objectivesLinkTextHi" data-translate-from="objectivesLinkTextEn" value="<%= page.objectives?.linkTextHi || '' %>"></label>
+              <label>Link URL<input name="objectivesLinkUrl" value="<%= page.objectives?.linkUrl || '#donate' %>"></label>
+              <label>Photo URL<input name="objectivesImage" value="<%= page.objectives?.image || '' %>"></label>
+              <label class="full">Upload New Objectives Photo (optional)
+                <input type="file" name="objectivesImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              </label>
+            </div>
+            <div id="objectivesBuilder"></div>
+            <button type="button" class="secondary-btn small" id="addObjectiveItem" style="margin-top:8px;">+ Add Objective</button>
+            <input type="hidden" name="objectivesJson" id="objectivesJson">
+          </div>
+        </details>
+
+        <!-- E. Donate Bank Details & Contact Footer -->
+        <details class="replica-details">
+          <summary>E. Donate (दान करें) Bank Details, QR Code &amp; Contact Footer</summary>
+          <div class="details-body">
+            <div class="form-grid">
+              <label class="full">
+                <div class="checkbox-row">
+                  <input type="checkbox" name="donateEnabled" <%= page.donate?.enabled !== false ? 'checked' : '' %>>
+                  <span>Show Donate (दान करें) section on this page</span>
+                </div>
+              </label>
+              <label>Donate Heading (English)<input name="donateHeadingEn" value="<%= page.donate?.headingEn || '' %>"></label>
+              <label>Donate Heading (Hindi)<input name="donateHeadingHi" data-translate-from="donateHeadingEn" value="<%= page.donate?.headingHi || '' %>"></label>
+              <label>Donate Subtitle (English)<input name="donateSubtitleEn" value="<%= page.donate?.subtitleEn || '' %>"></label>
+              <label>Donate Subtitle (Hindi)<input name="donateSubtitleHi" data-translate-from="donateSubtitleEn" value="<%= page.donate?.subtitleHi || '' %>"></label>
+              <label>Account Name<input name="donateAccountName" value="<%= page.donate?.accountName || '' %>"></label>
+              <label>Bank Name<input name="donateBankName" value="<%= page.donate?.bankName || '' %>"></label>
+              <label>Account Number<input name="donateAccountNumber" value="<%= page.donate?.accountNumber || '' %>"></label>
+              <label>IFSC Code<input name="donateIfscCode" value="<%= page.donate?.ifscCode || '' %>"></label>
+              <label>Branch<input name="donateBranch" value="<%= page.donate?.branch || '' %>"></label>
+              <label>UPI ID<input name="donateUpiId" value="<%= page.donate?.upiId || '' %>"></label>
+              <label>Note (English)<input name="donateNoteEn" value="<%= page.donate?.noteEn || '' %>"></label>
+              <label>Note (Hindi)<input name="donateNoteHi" data-translate-from="donateNoteEn" value="<%= page.donate?.noteHi || '' %>"></label>
+              <label>QR Code URL<input name="donateQrImage" value="<%= page.donate?.qrImage || '' %>"></label>
+              <label>Upload New QR Code (optional)
+                <input type="file" name="donateQrFile" accept="image/jpeg,image/png,image/webp,image/gif">
+                <% if (page.donate?.qrImage) { %><img src="<%= page.donate.qrImage %>" alt="QR preview" class="qr-preview"><% } %>
+              </label>
+
+              <label>Contact Phone<input name="contactPhone" value="<%= page.contact?.phone || '' %>"></label>
+              <label>Contact Email<input name="contactEmail" value="<%= page.contact?.email || '' %>"></label>
+              <label>Address (English)<input name="contactAddressEn" value="<%= page.contact?.addressEn || '' %>"></label>
+              <label>Address (Hindi)<input name="contactAddressHi" data-translate-from="contactAddressEn" value="<%= page.contact?.addressHi || '' %>"></label>
+              <label>Footer Banner URL<input name="contactBannerImage" value="<%= page.contact?.bannerImage || '' %>"></label>
+              <label>Upload New Footer Banner (optional)
+                <input type="file" name="contactBannerFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <div class="editor-actions">
+          <a class="secondary-btn" href="/admin/gurukul/pages">Cancel</a>
+          <button class="primary-btn" type="submit"><%= isNew ? 'Create & Publish Replicated Page' : 'Save Changes' %></button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="/js/admin-translate.js"></script>
+  <script>
+    const slugInput = document.getElementById('pageSlugInput');
+    const titleInput = document.getElementById('pageTitleInput');
+    const slugHint = document.getElementById('slugPreviewHint');
+    let slugTouched = Boolean(slugInput.value.trim());
+
+    function toSlug(s) {
+      return (s || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+    }
+    slugInput.addEventListener('input', () => {
+      slugTouched = true;
+      slugHint.textContent = 'Public URL: /' + (toSlug(slugInput.value) || 'your-custom-slug');
+    });
+    titleInput.addEventListener('input', () => {
+      if (!slugTouched) {
+        const s = toSlug(titleInput.value);
+        slugInput.value = s;
+        slugHint.textContent = 'Public URL: /' + (s || 'your-custom-slug');
+      }
+    });
+
+    let familyCards = <%- JSON.stringify(page.parivar?.cards || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+    let facilityCards = <%- JSON.stringify(page.facilities?.cards || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+    let visionCards = <%- JSON.stringify(page.vision?.cards || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+    let objectiveItems = <%- JSON.stringify(page.objectives?.items || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+    let metricsList = <%- JSON.stringify(page.impact?.metrics || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+    let highlightsList = <%- JSON.stringify(page.impact?.highlights || []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+
+    function syncAll() {
+      document.getElementById('familyCardsJson').value = JSON.stringify(familyCards);
+      document.getElementById('facilityCardsJson').value = JSON.stringify(facilityCards);
+      document.getElementById('visionCardsJson').value = JSON.stringify(visionCards);
+      document.getElementById('objectivesJson').value = JSON.stringify(objectiveItems);
+      document.getElementById('metricsJson').value = JSON.stringify(metricsList);
+      document.getElementById('highlightsJson').value = JSON.stringify(highlightsList);
+    }
+
+    function makeField(label, value, onChange, multiline = false) {
+      const wrap = document.createElement('label');
+      wrap.className = 'builder-field';
+      const capRow = document.createElement('span');
+      capRow.className = 'translate-label-row';
+      const cap = document.createElement('span');
+      cap.textContent = label;
+      capRow.appendChild(cap);
+      wrap.appendChild(capRow);
+      const ctrl = document.createElement(multiline ? 'textarea' : 'input');
+      if (multiline) ctrl.rows = 3;
+      else ctrl.type = 'text';
+      ctrl.value = value || '';
+      ctrl.addEventListener('input', () => { onChange(ctrl.value); syncAll(); });
+      wrap.appendChild(ctrl);
+      wrap._ctrl = ctrl;
+      wrap._capRow = capRow;
+      return wrap;
+    }
+
+    function attachCardTranslate(enWrap, hiWrap) {
+      if (!window.AdminTranslator || !enWrap?._ctrl || !hiWrap?._ctrl || !hiWrap?._capRow) return;
+      const btn = window.AdminTranslator.createTranslateButton(enWrap._ctrl, hiWrap._ctrl);
+      hiWrap._capRow.appendChild(btn);
+    }
+
+    function makeImageField(label, value, onChange) {
+      const wrap = document.createElement('div');
+      wrap.className = 'builder-field';
+      const cap = document.createElement('span');
+      cap.textContent = label;
+      wrap.appendChild(cap);
+
+      const row = document.createElement('div');
+      row.className = 'card-upload-row';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = value || '';
+      input.placeholder = '/media/... or /images/gurukul/...';
+      input.addEventListener('input', () => { onChange(input.value); syncAll(); });
+
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
+      fileInput.style.display = 'none';
+
+      const uploadBtn = document.createElement('button');
+      uploadBtn.type = 'button';
+      uploadBtn.className = 'secondary-btn small';
+      uploadBtn.textContent = 'Upload Image';
+
+      const status = document.createElement('span');
+      status.className = 'upload-status';
+
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', async () => {
+        if (!fileInput.files || !fileInput.files[0]) return;
+        status.textContent = 'Uploading...';
+        const fd = new FormData();
+        fd.append('image', fileInput.files[0]);
+        try {
+          const res = await fetch('/admin/gurukul/upload', { method: 'POST', body: fd });
+          const json = await res.json();
+          if (json.success && json.url) {
+            input.value = json.url;
+            onChange(json.url);
+            syncAll();
+            status.textContent = 'Uploaded!';
+          } else {
+            status.textContent = json.error || 'Upload failed';
+          }
+        } catch (_) {
+          status.textContent = 'Upload error';
+        }
+      });
+
+      row.append(input, uploadBtn, fileInput, status);
+      wrap.appendChild(row);
+      return wrap;
+    }
+
+    function makeCardBar(title, list, idx, rerender) {
+      const bar = document.createElement('div');
+      bar.className = 'builder-card-bar';
+      const label = document.createElement('strong');
+      label.textContent = title;
+      bar.appendChild(label);
+
+      const actions = document.createElement('div');
+      actions.className = 'builder-actions';
+      [
+        ['↑', () => { if (idx > 0) { [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]]; rerender(); } }],
+        ['↓', () => { if (idx < list.length - 1) { [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]]; rerender(); } }],
+        ['Delete', () => { list.splice(idx, 1); rerender(); }]
+      ].forEach(([txt, fn]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = txt === 'Delete' ? 'danger-btn small' : 'secondary-btn small';
+        b.textContent = txt;
+        b.addEventListener('click', fn);
+        actions.appendChild(b);
+      });
+      bar.appendChild(actions);
+      return bar;
+    }
+
+    function renderMetrics() {
+      const root = document.getElementById('metricsBuilder');
+      root.replaceChildren();
+      metricsList.forEach((m, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Metric ${i + 1}: ${m.value || ''}`, metricsList, i, renderMetrics));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        fields.appendChild(makeField('Value (e.g. $125,000)', m.value, v => m.value = v));
+        const enL = makeField('Label (English)', m.labelEn, v => m.labelEn = v);
+        const hiL = makeField('Label (Hindi)', m.labelHi, v => m.labelHi = v);
+        attachCardTranslate(enL, hiL);
+        fields.append(enL, hiL);
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    function renderHighlights() {
+      const root = document.getElementById('highlightsBuilder');
+      root.replaceChildren();
+      highlightsList.forEach((h, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Highlight Box ${i + 1}`, highlightsList, i, renderHighlights));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        const enT = makeField('Text (English)', h.textEn, v => h.textEn = v, true);
+        const hiT = makeField('Text (Hindi)', h.textHi, v => h.textHi = v, true);
+        attachCardTranslate(enT, hiT);
+        fields.append(enT, hiT);
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    function renderFamily() {
+      const root = document.getElementById('familyBuilder');
+      root.replaceChildren();
+      familyCards.forEach((c, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Family Card ${i + 1}: ${c.titleHi || c.titleEn || ''}`, familyCards, i, renderFamily));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        const enT = makeField('Title (English)', c.titleEn, v => c.titleEn = v);
+        const hiT = makeField('Title (Hindi)', c.titleHi, v => c.titleHi = v);
+        attachCardTranslate(enT, hiT);
+        fields.append(enT, hiT);
+        fields.appendChild(makeImageField('Photo', c.image, v => c.image = v));
+        fields.appendChild(makeField('Link URL', c.link, v => c.link = v));
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    function renderFacilities() {
+      const root = document.getElementById('facilityBuilder');
+      root.replaceChildren();
+      facilityCards.forEach((c, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Facility ${i + 1}: ${c.titleHi || c.titleEn || ''}`, facilityCards, i, renderFacilities));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        const enT = makeField('Title (English)', c.titleEn, v => c.titleEn = v);
+        const hiT = makeField('Title (Hindi)', c.titleHi, v => c.titleHi = v);
+        attachCardTranslate(enT, hiT);
+        const enD = makeField('Description (English)', c.descriptionEn, v => c.descriptionEn = v, true);
+        const hiD = makeField('Description (Hindi)', c.descriptionHi, v => c.descriptionHi = v, true);
+        attachCardTranslate(enD, hiD);
+        fields.append(enT, hiT, enD, hiD);
+        fields.appendChild(makeImageField('Card Image', c.image, v => c.image = v));
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    function renderVision() {
+      const root = document.getElementById('visionBuilder');
+      root.replaceChildren();
+      visionCards.forEach((c, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Vision Card ${i + 1}`, visionCards, i, renderVision));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        const enT = makeField('Text (English)', c.textEn, v => c.textEn = v, true);
+        const hiT = makeField('Text (Hindi)', c.textHi, v => c.textHi = v, true);
+        attachCardTranslate(enT, hiT);
+        fields.append(enT, hiT);
+        fields.appendChild(makeImageField('Card Image', c.image, v => c.image = v));
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    function renderObjectives() {
+      const root = document.getElementById('objectivesBuilder');
+      root.replaceChildren();
+      objectiveItems.forEach((item, i) => {
+        const box = document.createElement('div');
+        box.className = 'builder-card';
+        box.appendChild(makeCardBar(`Objective ${i + 1}`, objectiveItems, i, renderObjectives));
+        const fields = document.createElement('div');
+        fields.className = 'builder-fields';
+        const enO = makeField('Objective (English)', item.textEn, v => item.textEn = v);
+        const hiO = makeField('Objective (Hindi)', item.textHi, v => item.textHi = v);
+        attachCardTranslate(enO, hiO);
+        fields.append(enO, hiO);
+        box.appendChild(fields);
+        root.appendChild(box);
+      });
+      syncAll();
+    }
+
+    document.getElementById('addMetricBtn').addEventListener('click', () => { metricsList.push({ value: '', labelEn: '', labelHi: '' }); renderMetrics(); });
+    document.getElementById('addHighlightBtn').addEventListener('click', () => { highlightsList.push({ textEn: '', textHi: '' }); renderHighlights(); });
+    document.getElementById('addFamilyCard').addEventListener('click', () => { familyCards.push({ titleHi: 'नया कार्ड', titleEn: 'New Card', image: '/images/gurukul/card-placeholder.jpg', link: '#facilities' }); renderFamily(); });
+    document.getElementById('addFacilityCard').addEventListener('click', () => { facilityCards.push({ titleHi: 'नई सुविधा', titleEn: 'New Facility', descriptionHi: '', descriptionEn: '', image: '/images/gurukul/card-placeholder.jpg' }); renderFacilities(); });
+    document.getElementById('addVisionCard').addEventListener('click', () => { visionCards.push({ textHi: '', textEn: '', image: '/images/gurukul/card-placeholder.jpg' }); renderVision(); });
+    document.getElementById('addObjectiveItem').addEventListener('click', () => { objectiveItems.push({ textHi: '', textEn: '' }); renderObjectives(); });
+
+    document.getElementById('customPageForm').addEventListener('submit', syncAll);
+
+    renderMetrics();
+    renderHighlights();
+    renderFamily();
+    renderFacilities();
+    renderVision();
+    renderObjectives();
+  </script>
+</body>
+</html>

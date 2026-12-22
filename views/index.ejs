@@ -103,12 +103,18 @@
     <header class="navbar" id="mainNavbar">
       <div class="navbar-inner">
 
-        <!-- Logo -->
+        <!-- Logo (synced with / Gurukul branding; editable from /admin) -->
         <a href="/" class="nav-logo">
-          <img src="<%= logo.image %>" alt="SBU" class="logo-img">
+          <% if (logo?.image) { %>
+            <img src="<%= logo.image %>" alt="<%= logo.logoTextTop || 'Arya Gurukul Tihar Gram' %>" class="logo-img">
+          <% } else { %>
+            <span class="logo-mark-fallback" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--primary,#009344);color:#fff;font-weight:800;font-size:1.1rem;flex-shrink:0;"><%= logo?.logoMark || 'ॐ' %></span>
+          <% } %>
           <div class="logo-text">
-            <span data-en="<%= logo.logoTextTop || '' %>" data-hi="<%= logo.logoTextTopHi || logo.logoTextTop || '' %>"><%= logo.logoTextTop %></span>
-            <span data-en="<%= logo.logoTextBottom || '' %>" data-hi="<%= logo.logoTextBottomHi || logo.logoTextBottom || '' %>"><%= logo.logoTextBottom %></span>
+            <span data-en="<%= logo.logoTextTop || 'Arya Gurukul Tihar Gram' %>" data-hi="<%= logo.logoTextTopHi || logo.logoTextTop || 'आर्य गुरुकुल तिहाड़ ग्राम' %>"><%= logo.logoTextTop || 'Arya Gurukul Tihar Gram' %></span>
+            <% if (logo.logoTextBottom || logo.logoTextBottomHi) { %>
+              <span data-en="<%= logo.logoTextBottom || '' %>" data-hi="<%= logo.logoTextBottomHi || logo.logoTextBottom || '' %>"><%= logo.logoTextBottom %></span>
+            <% } %>
           </div>
         </a>
 
@@ -242,36 +248,73 @@
             </div>
           </div>
 
-          <!-- RIGHT: EVENTS PANEL -->
+          <!-- RIGHT: EVENTS PANEL (Temporary Gurukul Image Gallery — original events list commented out below) -->
           <div class="events-panel">
+            <div class="events-header">
+              <h3 data-en="Gurukul Highlights" data-hi="गुरुकुल झलकियाँ">Gurukul Highlights</h3>
+              <span class="events-sub" data-en="ARYA GURUKUL TIHAR GRAM" data-hi="आर्य गुरुकुल तिहाड़ ग्राम">ARYA GURUKUL TIHAR GRAM</span>
+            </div>
+
+            <!-- Temporary Images Carousel -->
+            <div class="events-temp-gallery" style="margin-top:12px;">
+              <div id="eventsTempCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner" style="border-radius:12px;overflow:hidden;">
+                  <div class="carousel-item active">
+                    <img src="/images/gurukul/hero-library.jpg" alt="Arya Gurukul Library" class="d-block w-100" style="height:310px;object-fit:cover;">
+                  </div>
+                  <div class="carousel-item">
+                    <img src="/images/gurukul/parichay-group.png" alt="Arya Gurukul Family" class="d-block w-100" style="height:310px;object-fit:cover;">
+                  </div>
+                  <div class="carousel-item">
+                    <img src="/images/gurukul/pages/hero-education.jpg" alt="Children's Education at Gurukul" class="d-block w-100" style="height:310px;object-fit:cover;">
+                  </div>
+                  <div class="carousel-item">
+                    <img src="/images/gurukul/pages/students-intro.png" alt="Gurukul Students" class="d-block w-100" style="height:310px;object-fit:cover;">
+                  </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#eventsTempCarousel" data-bs-slide="prev">
+                  <span class="carousel-control-prev-icon custom-arrow" aria-hidden="true"></span>
+                  <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#eventsTempCarousel" data-bs-slide="next">
+                  <span class="carousel-control-next-icon custom-arrow" aria-hidden="true"></span>
+                  <span class="visually-hidden">Next</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- TEMPORARILY COMMENTED OUT: Original Upcoming Acts / Events List
+            <% /*
             <div class="events-header">
               <h3 data-en="Upcoming Acts" data-hi="आगामी कार्यक्रम">Upcoming Acts</h3>
               <span class="events-sub" data-en="WHO'S COMING TO TOWN?" data-hi="आने वाले मुख्य आयोजन">WHO'S COMING TO TOWN?</span>
             </div>
 
             <div class="events-list">
-              <% if (!events || events.length === 0) { %>
+              if (!events || events.length === 0) {
                 <div class="empty-state" data-en="No upcoming events" data-hi="कोई आगामी कार्यक्रम नहीं है">
                   No upcoming events
                 </div>
-              <% } else { %>
-                <% events.forEach(event => { %>
+              } else {
+                events.forEach(event => {
                   <div class="event-row">
                     <div class="event-info">
                       <div class="event-date">
-                        <%= event.date.toDateString() %> • <%= event.time %>
+                        event.date.toDateString() • event.time
                       </div>
-                      <div class="event-title"><%= event.title %></div>
-                      <div class="event-meta"><%= event.artists %> — <%= event.location %></div>
+                      <div class="event-title">event.title</div>
+                      <div class="event-meta">event.artists — event.location</div>
                     </div>
 
                     <button class="btn-light" style="color:black" data-en="Buy Tickets" data-hi="टिकट खरीदें">Buy Tickets</button>
                   </div>
-                <% }) %>
-              <% } %>
+                })
+              }
             </div>
 
             <button class="btn-light btn-block btn-end" style="color:black" data-en="See All Events" data-hi="सभी कार्यक्रम देखें">See All Events</button>
+            */ %>
+            -->
           </div>
 
         </div>
@@ -479,6 +522,10 @@
           </a>
         </span>
         <span><a href="/terms" data-en="Terms & Conditions" data-hi="नियम एवं शर्तें">Terms &amp; Conditions</a></span>
+        <span>
+          <span data-en="Made by" data-hi="निर्मित:">Made by</span>
+          <a href="https://www.livewire24.com/" target="_blank" rel="noopener noreferrer">Livewire24</a>
+        </span>
       </div>
     </footer>
 

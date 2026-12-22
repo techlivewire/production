@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/gurukul-landing.css" />
+  <link rel="stylesheet" href="/css/gurukul-custom-page.css" />
 </head>
 <body>
 
@@ -374,6 +375,192 @@
       </section>
     <% } %>
 
+    <!-- 7B. REPLICATED PAGE COMPONENTS BELOW DONATE (1. प्रभाव की जानकारी + 2. साक्ष्य) -->
+    <% if (typeof isReplicatedPage !== 'undefined' && isReplicatedPage && typeof customPage !== 'undefined' && customPage) { %>
+
+      <!-- COMPONENT 1: प्रभाव की जानकारी (Impact Overview with Speedometer Gauge + 4 Metrics + 4 Boxes) -->
+      <% if (customPage.impact?.enabled !== false) {
+           const pct = Math.max(0, Math.min(100, Number(customPage.impact?.gaugePercent ?? 65)));
+           const angleDeg = -90 + (pct / 100) * 180;
+      %>
+        <section id="impact" class="gkp-impact-section">
+          <div class="gkp-impact-top" style="background-image:url('<%= customPage.impact?.bgImage || '/images/gurukul/pages/impact-bg.jpg' %>');">
+            <div class="gkp-impact-top-inner">
+              <h2
+                class="gkp-impact-title"
+                data-hi="<%= customPage.impact?.headingHi || 'प्रभाव की जानकारी' %>"
+                data-en="<%= customPage.impact?.headingEn || 'Impact Overview' %>"
+              ><%= customPage.impact?.headingHi || 'प्रभाव की जानकारी' %></h2>
+
+              <% if (customPage.impact?.subtitleHi || customPage.impact?.subtitleEn) { %>
+                <p
+                  class="gkp-impact-sub"
+                  data-hi="<%= customPage.impact?.subtitleHi || '' %>"
+                  data-en="<%= customPage.impact?.subtitleEn || customPage.impact?.subtitleHi || '' %>"
+                ><%= customPage.impact?.subtitleHi || '' %></p>
+              <% } %>
+
+              <div class="gkp-impact-visual-row">
+                <div class="gkp-gauge-wrap" aria-label="Donation goal progress gauge">
+                  <svg class="gkp-gauge-svg" viewBox="0 0 260 150" role="img" aria-hidden="true">
+                    <!-- Thick semicircular light-gray arc -->
+                    <path d="M 32 132 A 98 98 0 0 1 228 132" fill="none" stroke="#e5e5e5" stroke-width="38" stroke-linecap="butt" />
+                    <!-- Red needle rotated around (130, 132) -->
+                    <g transform="rotate(<%= angleDeg %> 130 132)">
+                      <polygon points="126,132 134,132 131,32 129,32" fill="#f10000" />
+                    </g>
+                    <circle cx="130" cy="132" r="10" fill="#f10000" />
+                  </svg>
+                </div>
+
+                <div class="gkp-goal-block">
+                  <div
+                    class="gkp-goal-amount"
+                    data-hi="<%= customPage.impact?.goalAmountHi || '5,45,000 रुपये' %>"
+                    data-en="<%= customPage.impact?.goalAmountEn || customPage.impact?.goalAmountHi || '₹5,45,000' %>"
+                  ><%= customPage.impact?.goalAmountHi || '5,45,000 रुपये' %></div>
+                  <div
+                    class="gkp-goal-label"
+                    data-hi="<%= customPage.impact?.goalLabelHi || 'दान का लक्ष्य' %>"
+                    data-en="<%= customPage.impact?.goalLabelEn || 'Donation Goal' %>"
+                  ><%= customPage.impact?.goalLabelHi || 'दान का लक्ष्य' %></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gkp-impact-bottom">
+            <div class="gkp-impact-bottom-inner">
+              <% if (customPage.impact?.metricsTitleHi || customPage.impact?.metricsTitleEn) { %>
+                <p
+                  class="gkp-metrics-heading"
+                  data-hi="<%= customPage.impact?.metricsTitleHi || 'आपका योगदान फ़र्क लाएगा।' %>"
+                  data-en="<%= customPage.impact?.metricsTitleEn || 'Your contribution will make a difference.' %>"
+                ><%= customPage.impact?.metricsTitleHi || 'आपका योगदान फ़र्क लाएगा।' %></p>
+              <% } %>
+
+              <% if ((customPage.impact?.metrics || []).length > 0) { %>
+                <div class="gkp-metrics-row">
+                  <% customPage.impact.metrics.forEach((m) => { %>
+                    <div class="gkp-metric-item">
+                      <div class="gkp-metric-value"><%= m.value %></div>
+                      <div
+                        class="gkp-metric-label"
+                        data-hi="<%= m.labelHi || m.labelEn || '' %>"
+                        data-en="<%= m.labelEn || m.labelHi || '' %>"
+                      ><%= m.labelHi || m.labelEn || '' %></div>
+                    </div>
+                  <% }) %>
+                </div>
+              <% } %>
+
+              <% if (customPage.impact?.highlightsIntroHi || customPage.impact?.highlightsIntroEn) { %>
+                <p
+                  class="gkp-highlights-intro"
+                  data-hi="<%= customPage.impact?.highlightsIntroHi || '' %>"
+                  data-en="<%= customPage.impact?.highlightsIntroEn || customPage.impact?.highlightsIntroHi || '' %>"
+                ><%= customPage.impact?.highlightsIntroHi || '' %></p>
+              <% } %>
+
+              <% if ((customPage.impact?.highlights || []).length > 0) { %>
+                <div class="gkp-highlights-row">
+                  <% customPage.impact.highlights.forEach((h) => { %>
+                    <div
+                      class="gkp-highlight-box"
+                      data-hi="<%= h.textHi || h.textEn || '' %>"
+                      data-en="<%= h.textEn || h.textHi || '' %>"
+                    ><%= h.textHi || h.textEn || '' %></div>
+                  <% }) %>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </section>
+      <% } %>
+
+      <!-- COMPONENT 2: साक्ष्य (3 Images with Text: Quote Top, Image Middle, Italic Name Bottom) -->
+      <% const scItems = (customPage.showcase?.items || []).filter(it => it && (it.image || it.quoteHi || it.quoteEn || it.nameHi || it.nameEn)).slice(0, 3); %>
+      <% if (customPage.showcase?.enabled !== false && scItems.length > 0) { %>
+        <section id="showcase" class="gkp-sakshya-section">
+          <div class="gkp-sakshya-inner">
+            <h2
+              class="gkp-sakshya-heading"
+              data-hi="<%= customPage.showcase?.headingHi || 'साक्ष्य' %>"
+              data-en="<%= customPage.showcase?.headingEn || 'Testimonials' %>"
+            ><%= customPage.showcase?.headingHi || 'साक्ष्य' %></h2>
+
+            <div class="gkp-sakshya-grid">
+              <% scItems.forEach((item) => { %>
+                <article class="gkp-sakshya-card">
+                  <% if (item.quoteHi || item.quoteEn) { %>
+                    <p
+                      class="gkp-sakshya-quote"
+                      data-hi="<%= item.quoteHi || item.quoteEn || '' %>"
+                      data-en="<%= item.quoteEn || item.quoteHi || '' %>"
+                    ><%= item.quoteHi || item.quoteEn || '' %></p>
+                  <% } %>
+                  <% if (item.image) { %>
+                    <div class="gkp-sakshya-photo">
+                      <img src="<%= item.image %>" alt="<%= item.nameEn || item.nameHi || '' %>" loading="lazy" />
+                    </div>
+                  <% } %>
+                  <% if (item.nameHi || item.nameEn) { %>
+                    <div
+                      class="gkp-sakshya-name"
+                      data-hi="<%= item.nameHi || item.nameEn || '' %>"
+                      data-en="<%= item.nameEn || item.nameHi || '' %>"
+                    ><%= item.nameHi || item.nameEn || '' %></div>
+                  <% } %>
+                </article>
+              <% }) %>
+            </div>
+          </div>
+        </section>
+      <% } %>
+
+    <% } else if (typeof customPages !== 'undefined' && Array.isArray(customPages) && customPages.length > 0) { %>
+      <% customPages.forEach((cp) => {
+           const cpItems = (cp.showcase?.items || []).filter(it => it && (it.image || it.quoteHi || it.quoteEn || it.nameHi || it.nameEn)).slice(0, 3);
+           if (cpItems.length === 0) return;
+      %>
+        <section class="gkp-sakshya-section" id="showcase-<%= cp.slug %>">
+          <div class="gkp-sakshya-inner">
+            <h2
+              class="gkp-sakshya-heading"
+              data-hi="<%= cp.showcase?.headingHi || cp.title || 'साक्ष्य' %>"
+              data-en="<%= cp.showcase?.headingEn || cp.title || 'Testimonials' %>"
+            ><%= cp.showcase?.headingHi || cp.title || 'साक्ष्य' %></h2>
+
+            <div class="gkp-sakshya-grid">
+              <% cpItems.forEach((item) => { %>
+                <article class="gkp-sakshya-card">
+                  <% if (item.quoteHi || item.quoteEn) { %>
+                    <p
+                      class="gkp-sakshya-quote"
+                      data-hi="<%= item.quoteHi || item.quoteEn || '' %>"
+                      data-en="<%= item.quoteEn || item.quoteHi || '' %>"
+                    ><%= item.quoteHi || item.quoteEn || '' %></p>
+                  <% } %>
+                  <% if (item.image) { %>
+                    <div class="gkp-sakshya-photo">
+                      <img src="<%= item.image %>" alt="<%= item.nameEn || item.nameHi || '' %>" loading="lazy" />
+                    </div>
+                  <% } %>
+                  <% if (item.nameHi || item.nameEn) { %>
+                    <div
+                      class="gkp-sakshya-name"
+                      data-hi="<%= item.nameHi || item.nameEn || '' %>"
+                      data-en="<%= item.nameEn || item.nameHi || '' %>"
+                    ><%= item.nameHi || item.nameEn || '' %></div>
+                  <% } %>
+                </article>
+              <% }) %>
+            </div>
+          </div>
+        </section>
+      <% }) %>
+    <% } %>
+
     <!-- 8. BOOKSHELF FOOTER BANNER -->
     <div class="gk-footer-banner">
       <img
@@ -421,7 +608,7 @@
       </div>
     </div>
 
-    <div class="gk-footer-bottom">
+<div class="gk-footer-bottom">
       <span
         data-hi="© <%= new Date().getFullYear() %> आर्य गुरुकुल तिहाड़ ग्राम। सर्वाधिकार सुरक्षित।"
         data-en="© <%= new Date().getFullYear() %> Arya Gurukul Tihar Gram. All rights reserved."
@@ -432,8 +619,12 @@
         <a href="/elibrary/search" data-hi="पुस्तक खोजें" data-en="Search Books">पुस्तक खोजें</a>
         &nbsp;·&nbsp;
         <a href="/contact" data-hi="संपर्क फॉर्म" data-en="Contact Form">संपर्क फॉर्म</a>
+        &nbsp;·&nbsp;
+        <span data-hi="निर्मित:" data-en="Made by">निर्मित:</span>
+        <a href="https://www.livewire24.com/" target="_blank" rel="noopener noreferrer">Livewire24</a>
       </div>
     </div>
+    
   </footer>
 
   <!-- DONATE MODAL -->

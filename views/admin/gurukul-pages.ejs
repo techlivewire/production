@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gurukul Replicated Pages | Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive-overrides.css">
+  <link rel="stylesheet" href="/css/elibrary-pages-admin.css">
+  <style>
+    .app { background: #f6f8f7; color: #111827; }
+    .app .sidebar { background: #144d39; color: #ffffff; }
+    .app .sidebar h2 { color: #ffffff; }
+    .app .sidebar nav a { color: #e2f1ea; }
+    .app .sidebar nav a:hover, .app .sidebar nav a.active { background: #ffffff; color: #144d39; font-weight: 700; }
+    .app .page-admin-main h1,
+    .app .page-admin-main h2,
+    .app .page-admin-main h3,
+    .app .page-admin-main strong { color: #000000; }
+    .save-banner { background: #e7f6ec; border: 1px solid #a7dfba; color: #12582c; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 18px; }
+    .pages-table-wrap { background: #ffffff; border: 1px solid #dfe4dd; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .pages-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .pages-table th { text-align: left; padding: 12px 16px; background: #f3f6f4; color: #000000; font-weight: 700; border-bottom: 1px solid #dfe4dd; }
+    .pages-table td { padding: 14px 16px; border-bottom: 1px solid #eef1ee; vertical-align: middle; color: #1f2937; }
+    .pages-table tr:last-child td { border-bottom: none; }
+    .slug-pill { display: inline-block; background: #eef6f1; color: #144d39; border: 1px solid #cce3d5; padding: 3px 9px; border-radius: 6px; font-family: monospace; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .slug-pill:hover { background: #dff0e6; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .badge-published { background: #e7f6ec; color: #12582c; }
+    .badge-draft { background: #f3f4f6; color: #4b5563; }
+    .badge-home { background: #fff4e5; color: #9a4a12; border: 1px solid #f4d2a8; margin-left: 4px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row-actions form { margin: 0; display: inline; }
+    .empty-state { padding: 48px 24px; text-align: center; background: #ffffff; border: 1px dashed #c7d4cc; border-radius: 12px; }
+    .empty-state h3 { margin: 0 0 8px; color: #000000; }
+    .empty-state p { margin: 0 0 18px; color: #4b5563; max-width: 520px; margin-left: auto; margin-right: auto; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h2>Admin Dashboard</h2>
+      <%- include('../partials/admin-nav') %>
+    </aside>
+
+    <main class="main page-admin-main">
+      <header class="page-admin-header">
+        <div>
+          <span class="eyebrow">REPLICATE / WITH CUSTOM URLS</span>
+          <h1>Gurukul Replicated Pages</h1>
+          <p>Create custom Gurukul pages (e.g. <code>/children-education</code>, <code>/vedic-studies</code> — never <code>/elibrary</code>). Each replicated page lets you manage its <strong>3 Images with Text</strong>, which also appear automatically below the Donate section on <code>/</code>.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="secondary-btn" href="/" target="_blank" rel="noopener">View Main Page (/) ↗</a>
+          <a class="primary-btn" href="/admin/gurukul/pages/new">+ Replicate / Page</a>
+        </div>
+      </header>
+
+      <% if (saved) { %>
+        <div class="save-banner" role="status">Page changes saved successfully.</div>
+      <% } %>
+      <% if (error) { %>
+        <div class="form-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <% if (!pages || pages.length === 0) { %>
+        <div class="empty-state">
+          <h3>No replicated Gurukul pages yet</h3>
+          <p>Click the button below to create your first custom Gurukul page (pre-loaded with the Children's Education layout and 3 Images with Text showcase).</p>
+          <a class="primary-btn" href="/admin/gurukul/pages/new">+ Replicate / Page Now</a>
+        </div>
+      <% } else { %>
+        <div class="pages-table-wrap">
+          <table class="pages-table">
+            <thead>
+              <tr>
+                <th>Page Title</th>
+                <th>Custom URL</th>
+                <th>Status &amp; Home Display</th>
+                <th>3 Images with Text</th>
+                <th>Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% pages.forEach((p) => { %>
+                <tr>
+                  <td>
+                    <strong><%= p.title %></strong>
+                    <% if (p.hero?.titleHi) { %>
+                      <div style="font-size:12px;color:#6b7280;margin-top:2px;"><%= p.hero.titleHi %></div>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (p.status === 'published') { %>
+                      <a class="slug-pill" href="/<%= p.slug %>" target="_blank" rel="noopener">/<%= p.slug %> ↗</a>
+                    <% } else { %>
+                      <span class="slug-pill">/<%= p.slug %></span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <span class="badge <%= p.status === 'published' ? 'badge-published' : 'badge-draft' %>"><%= p.status %></span>
+                    <% if (p.showOnHome) { %>
+                      <span class="badge badge-home">Shown below Donate on /</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% const itemCount = (p.showcase?.items || []).filter(i => i.image || i.quoteHi || i.quoteEn).length; %>
+                    <span><%= itemCount %> / 3 cards</span>
+                  </td>
+                  <td style="font-size:12px;color:#6b7280;">
+                    <%= p.updatedAt ? new Date(p.updatedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—' %>
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <a class="secondary-btn small" href="/admin/gurukul/pages/<%= p._id %>/edit">Edit</a>
+                      <form method="POST" action="/admin/gurukul/pages/<%= p._id %>/duplicate">
+                        <button type="submit" class="secondary-btn small">Duplicate</button>
+                      </form>
+                      <form method="POST" action="/admin/gurukul/pages/<%= p._id %>/delete" onsubmit="return confirm('Delete this replicated page permanently?');">
+                        <button type="submit" class="danger-btn small">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

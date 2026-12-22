@@ -33,6 +33,7 @@ const SiteContent = require("./models/SiteContent");
 const ContactSubmission = require("./models/ContactSubmission");
 const NewsletterSubscriber = require("./models/NewsletterSubscriber");
 const siteMetaRepo = require("./models/siteMeta");
+const GurukulLanding = require("./models/GurukulLanding");
 
 // ── Config ────────────────────────────────────────────────────────────────────
 const upload = require("./config/multer");
@@ -43,6 +44,7 @@ const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
 // ── Routes ────────────────────────────────────────────────────────────────────
 const eLibraryRoutes = require("./routes/eLibraryRoutes");
 const gurukulRoutes = require("./routes/gurukulRoutes");
+const gurukulCustomPageRoutes = require("./routes/gurukulCustomPageRoutes");
 const translateRoutes = require("./routes/translateRoutes");
 const authRoutes = require("./routes/authRoutes");
 const submissionRoutes = require("./routes/submissionRoutes");
@@ -114,6 +116,7 @@ app.get("/health", (req, res) => res.status(200).send("OK"));
 // ── Mount routes ──────────────────────────────────────────────────────────────
 app.use("/", require("./routes/siteRoutes"));
 app.use(gurukulRoutes);
+app.use(gurukulCustomPageRoutes.adminRouter);
 app.use(translateRoutes);
 app.use(require("./routes/eventRoutes"));
 app.use(eLibraryRoutes);
@@ -125,7 +128,8 @@ app.use(submissionRoutes);
 app.get("/admin", requireTenant, requireAdmin, async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
-    const [events, colors, titles, logo, colCard, video, about, siteContent, siteMeta] = await Promise.all([
+    const { resolveElibraryLogo } = require("./services/siteService");
+    const [events, colors, titles, rawLogo, colCard, video, about, siteContent, siteMeta, gurukulDoc] = await Promise.all([
       Event.find({ tenantId }).sort({ date: 1 }),
       colorRepo.findOne({ tenantId }),
       titleRepo.findOne({ tenantId }),
@@ -135,8 +139,10 @@ app.get("/admin", requireTenant, requireAdmin, async (req, res, next) => {
       aboutRepo.findOne({ tenantId }),
       SiteContent.findOne({ tenantId }),
       siteMetaRepo.findOne({ tenantId }),
+      GurukulLanding.findOne({ tenantId }).select("branding").lean(),
     ]);
 
+    const logo = resolveElibraryLogo(rawLogo, gurukulDoc?.branding || {});
     res.render("admin", { events, colors, titles, logo, colCard, video, about, siteContent, siteMeta });
   } catch (err) {
     next(err);
@@ -270,7 +276,7 @@ app.post("/updateLogo", requireTenant, requireAdmin, upload.single("image"), asy
   }
 });
 
-app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 5), async (req, res, next) => {
+app.post("/updateColCard", requireTenant, requireAdmin, upload.array("images", 20), async (req, res, next) => {
   try {
     const tenantId = req.tenant._id;
     const { label, labelHi, heading, headingHi, description, descriptionHi } = req.body;
@@ -487,6 +493,9 @@ app.post("/updateContact", requireTenant, requireAdmin, async (req, res, next) =
 });
 
 // ── Global error handler ─────────────────────────────────────────────────────
+// Replicated Gurukul custom-slug pages (mounted last so /elibrary and all system routes always take precedence)
+app.use(gurukulCustomPageRoutes.publicRouter);
+
 app.use((err, req, res, next) => {
   console.error("Unhandled request error:", err);
   if (err && err.name === "MulterError") {

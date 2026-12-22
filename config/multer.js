@@ -46,7 +46,7 @@ const imageStorage = multer.memoryStorage();
 
 const upload = multer({
   storage: imageStorage,
-  limits: { fileSize: 10 * 1024 * 1024, files: 10 },
+  limits: { fileSize: 10 * 1024 * 1024, files: 20 },
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname || "").toLowerCase();
     if (!IMAGE_EXTS.has(ext) || !IMAGE_MIMES.has((file.mimetype || "").toLowerCase())) {
